@@ -24,6 +24,14 @@ import shutil;[shutil.copy(f,'game') for f in glob.glob('sound/*.mp3')]
 a="el(0,0,52,17,'rgba(255,255,255,.75)');el(-14,-13,24,20,'rgba(255,255,255,.75)');el(16,-9,20,16,'rgba(255,255,255,.75)')";assert s.count(a)==1;s=s.replace(a,"cloudP()")
 s=s.replace("g.strokeStyle=INK","g.strokeStyle='rgba(110,62,46,.34)'")      # outlines stroked straight from a stored path
 for a,b in(("function frame(ms){","function frame(ms){sfPace(ms);"),("const d=min(devicePixelRatio||1,2);","const d=min(devicePixelRatio||1,window.sfLow?1.5:2);")):assert s.count(a)==1,a;s=s.replace(a,b)
+# a small child presses long: a sauce or a shaker that was picked up and did nothing yet goes to work by itself when the finger lifts
+for a,b in(("best.auto=0;best.hold=1.25;","best.auto=best.did=0;best.hold=1.25;"),
+ ("else if(T-t.tap<.35&&ptr.mv<30&&t.k!=='jug')t.auto=.001}","else if((t.k==='sauce'||t.k==='shake')&&!t.auto&&(ptr.mv<30||!t.did))t.auto=.001}"),
+ ("if(on){if(t.lx)dab(","if(on){if(!t.auto)t.did=1;if(t.lx)dab("),
+ # sprinkles settle on the dish instead of falling through a flat one (eclair, carpet roll, pavlova)
+ ("ty:max(q[1]+10,-110+rnd()*(DISH[p.type]&&DISH[p.type].ty?DISH[p.type].ty:['cake','bri'].includes(p.type)?70:p.type==='aff'?90:205))","ty:landY(p,q[0],q[1]+10,DISH[p.type]&&DISH[p.type].ty?DISH[p.type].ty:['cake','bri'].includes(p.type)?70:p.type==='aff'?90:205)"),
+ ("const inside=(p,x,y)=>","const landY=(p,x,a,R)=>{const X=x*1.04;let t=a;while(t<130&&!inside(p,X,t))t+=6;if(t>=130)return max(a,-110+rnd()*R);const b=max(R-110,t+34);for(let j=0;j<6;j++){const y=t+rnd()*(b-t);if(inside(p,X,y))return y}return t+2};\nconst inside=(p,x,y)=>"),
+ ("grain(p,q.k,q.x,q.ty,q.i);m.need+=1/28;","grain(p,q.k,q.x,q.ty,q.i);m.need+=1/28;if(m.held&&!m.held.auto)m.held.did=1;")):assert s.count(a)==1,(s.count(a),a);s=s.replace(a,b)
 s=s.replace('/*@VER@*/0',open('VERSION').read().strip())
 s=re.sub(r"共[一二三四五六七八九十]+種動物",f"共{len(re.findall(r"\{a:'\w+',\s*name:",s))}種動物",s)
 open('game/index.html','w').write(s);open('chk.js','w').write(re.findall(r'<script>(.*?)</script>',s,re.S)[0])

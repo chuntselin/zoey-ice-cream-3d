@@ -195,4 +195,4 @@ SCN.clinic={song:'lou',
   if(w.fl&&T-w.fl<.4){g.fillStyle='rgba(255,255,255,'+(1-(T-w.fl)/.4)*.8+')';g.fillRect(0,0,W,H)}
   if(key==='ice'&&busy&&rnd()<.35)ps.push({x:tx+(rnd()-.5)*70*as,y:ty-10*as,vx:(rnd()-.5)*50,vy:-30-rnd()*40,g:30,l:1.2,m:1.2,s:7+rnd()*5,c:'#eafaff',k:'snow',r:rnd()*7});
   /* 進度：動物旁邊的愛心慢慢填滿。旁邊有大機器的（nh）看機器就知道 */
-  if(w.st==='do'&&!Q.pick&&!Q.one&&!Q.nh&&key!=='find'){const x=ax+(port?117:132)*as,y=ay-(port?96:78)*as;at(x,y,as*.78*back(cl(w.s*2)),()=>{heart(34,'rgba(255,255,255,.85)');g.save();g.beginPath();g.rect(-60,36-74*w.pg,120,90);g.clip();heart(34,'#ff5f86');g.restore();heart(34,0);st(INK,3.4)})}}};
+  if(w.st==='do'&&!Q.pick&&!Q.one&&!Q.nh&&key!=='find'){const x=ax+(port?117:132)*as,y=ay-(key==='xray'?186:port?96:78)*as;at(x,y,as*.78*back(cl(w.s*2)),()=>{heart(34,'rgba(255,255,255,.85)');g.save();g.beginPath();g.rect(-60,36-74*w.pg,120,90);g.clip();heart(34,'#ff5f86');g.restore();heart(34,0);st(INK,3.4)})}}};
