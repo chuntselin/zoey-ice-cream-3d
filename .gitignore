@@ -24,3 +24,6 @@ src/art3d/zoey.json
 src/tts/tone
 src/tts/tw_old
 src/voice/utmos
+src/cry/raw
+!src/cry/mp3/*.mp3
+src/music/cache

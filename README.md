@@ -57,6 +57,7 @@ QR 裡是整份存檔，所以一張截圖就能全部讀回來，不用登入�
 | `src/pics/` | 算好的圖 |
 | `src/font/` | 圓體字 Huninn（justfont，SIL OFL 1.1），只留遊戲用到的字 |
 | `src/sound/` | 音樂和短曲；`src/music/` 是產生它們的程式 |
+| `src/cry/` | 一百隻動物的叫聲、環境聲，和產生它們的程式 |
 
 開發方式寫在 [CLAUDE.md](CLAUDE.md)。
 
@@ -67,6 +68,7 @@ QR 裡是整份存檔，所以一張截圖就能全部讀回來，不用登入�
 - 字型：jf open 粉圓 Huninn（OFL）；夜市招牌的字是 Noto Sans CJK TC（OFL），只留用到的字
 - 主題曲、心情音樂、短曲：自己作曲，音色取自 Fluid (R3) SoundFont，© 2000-2002, 2008 Frank Wen（MIT），全文在 [src/sound/LICENSE.md](src/sound/LICENSE.md)
 - 主題曲的歌聲是 AI 合成的：聲庫「[绮萱](https://github.com/yqzhishen/qixuan-diffsinger)」、合成技術 [DiffSinger](https://github.com/openvpi/DiffSinger)；聲碼器來自 [OpenVPI Team](https://github.com/openvpi/vocoders)（CC BY-NC-SA 4.0）。英文口號的一部分是 Kokoro。條件和出處在 [src/sound/LICENSE.md](src/sound/LICENSE.md)
-- 路上和做冰品的背景音樂：公有領域英文兒歌
+- 做冰品的背景音樂：公有領域英文兒歌；路上的配樂是主題曲的二十種編曲，一座島一種
+- 動物叫聲和環境聲：大部分是 CC0 錄音；要標示的二十幾位錄音的人寫在 [src/sound/LICENSE.md](src/sound/LICENSE.md)
 
 插圖與角色請勿轉作他用。

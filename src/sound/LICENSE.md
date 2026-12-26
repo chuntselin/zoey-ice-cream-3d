@@ -73,3 +73,24 @@ CC0 等於放棄著作權：可以放在公開網站、可以修改，**不需�
 | Sonic Pi 內附取樣，只用一個 `elec_pop`（原始錄音 freesound.org/people/looppool/sounds/13134） | `etc/samples/README.md` 寫明全部是 CC0 1.0 <https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples> | `68a38d07b8bd7e261e05649228f365635641b55c` |
 
 想道謝的話可以加一行（不是必須）：「部分錄音：VCSL、VSCO 2 CE（Versilian Studios，CC0）」。
+
+## 動物叫聲和環境聲：大部分是 CC0，下面這些要標示
+
+全部的錄音和出處列在 `../cry/sources.txt`。錄音都剪短過，有的調高或調低。長頸鹿、大嘴鳥這兩聲照原本的條款用 CC BY-SA 4.0 分享。
+
+- 白鸛：Benboncan，CC BY 3.0，<https://freesound.org/people/Benboncan/sounds/66955/>
+- 狐狸、沙狐：rogerforeman，CC BY 3.0，<https://freesound.org/s/68067/>
+- 海豚：Nagaty Studio，CC BY，<https://www.youtube.com/watch?v=AZuzadlAGL0>
+- 鴨嘴獸、小鴨：dobroide / qubodup，CC BY 3.0，<https://freesound.org/s/442820/>
+- 長頸鹿：Anton Baotic, Florian Sicks, Angela S. Stoeger，CC BY-SA 4.0，<https://bmcresnotes.biomedcentral.com/articles/10.1186/s13104-015-1394-3#Sec10>
+- 獨角獸：GoodListener，CC BY 3.0，<https://freesound.org/s/322443/>
+- 耳廓狐：Mathevon N, Koralek A, Weldele M, Glickman S, Theunissen F，CC BY 2.0，<https://commons.wikimedia.org/wiki/File:Giggling_call_of_a_spotted_hyena_(Crocuta_crocuta)_-_1472-6785-10-9-S3.oga>
+- 美洲豹：About Zoos，CC BY，<https://www.youtube.com/watch?v=VJ0RCZXu0v4>
+- 鸚鵡、奇異鳥：Mings，CC BY 3.0，<https://freesound.org/s/160381/>
+- 孔雀：dobroide，CC BY 3.0，<https://freesound.org/s/59186/>
+- 刺蝟、馴鹿、犰狳：yottasounds，CC BY 3.0，<https://freesound.org/s/174615/>
+- 浣熊、小獴：jnargus，CC BY，<https://www.youtube.com/watch?v=BGjFP1CP7E0>
+- 小馬島蝟、松鼠：bmccoy2，CC BY 3.0，<https://freesound.org/s/342105/>
+- 大嘴鳥：Niels Krabbe，CC BY-SA 4.0，<https://www.xeno-canto.org/250531>
+- 鯨魚、虎鯨：Ian Fairley，CC BY，<https://www.youtube.com/watch?v=VIElj_SLxfc>
+- 斑馬：Peet J van Eeden，CC BY，<https://www.youtube.com/watch?v=xjGJ_XMVTRE>

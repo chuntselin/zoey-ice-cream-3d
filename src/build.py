@@ -3,7 +3,7 @@ import re,glob,subprocess,sys,json,os
 s=open('base.html').read();L=sorted(glob.glob('isl/*.js'));nx,art="'日本'",'japan'
 packs='\n'.join(open(f).read() for f in L);m=re.findall(r"//@next (\S+) (\S+)",packs)
 if m:nx,art="'"+m[-1][0]+"'",m[-1][1]
-s=s.replace('/*@ISLANDS@*/',packs+open('princess.js').read()+open('wear.js').read()).replace('/*@SCENES@*/',open('scenes.js').read()+open('map.js').read()+open('clinic.js').read()+open('clinic2.js').read()+open('castle.js').read()+open('code.js').read()+open('rounds.js').read()+open('road.js').read()+open('gather.js').read()+open('puppet.js').read()+open('band.js').read()+open('taiwan.js').read()+open('puff.js').read()+open('toy.js').read().replace('/*@LITS@*/{a:{},m:{}}',open('pics/lits.json').read() if os.path.exists('pics/lits.json') else '{a:{},m:{}}')+open('relief.js').read()+open('world.js').read().replace('/*@PICS@*/{p:{},s:{}}',open('pics/pics.json').read())+open('rooms.js').read()+open('land.js').read()+open('gather3.js').read()+open('road3.js').read()+open('clinic3.js').read()+open('kitchen3.js').read()).replace('/*@NEXT@*/',f"const NEXT={nx},NEXTART={art};")
+s=s.replace('/*@ISLANDS@*/',packs+open('princess.js').read()+open('wear.js').read()).replace('/*@SCENES@*/',open('scenes.js').read()+open('map.js').read()+open('clinic.js').read()+open('clinic2.js').read()+open('castle.js').read()+open('code.js').read()+open('rounds.js').read()+open('road.js').read()+open('gather.js').read()+open('puppet.js').read()+open('band.js').read()+open('amb.js').read()+open('taiwan.js').read()+open('puff.js').read()+open('toy.js').read().replace('/*@LITS@*/{a:{},m:{}}',open('pics/lits.json').read() if os.path.exists('pics/lits.json') else '{a:{},m:{}}')+open('relief.js').read()+open('world.js').read().replace('/*@PICS@*/{p:{},s:{}}',open('pics/pics.json').read())+open('rooms.js').read()+open('land.js').read()+open('gather3.js').read()+open('road3.js').read()+open('clinic3.js').read()+open('kitchen3.js').read()).replace('/*@NEXT@*/',f"const NEXT={nx},NEXTART={art};")
 k='function at(x,y,s,fn,r=0,sy)';assert s.count(k)==1;s=s.replace(k,open('soft.js').read()+k)
 s=s.replace('<script src="art.js"></script>','<script src="zoey.js"></script>')
 assert s.count('104*L.zs')==2;s=s.replace('104*L.zs','80*L.zs')      # the counter reaches her hands
@@ -20,6 +20,10 @@ for a,b in(("document.hidden)return;const n=songOf();","document.hidden)return;i
  ("if(Q.mk)Q.mk(w.m,1);S.yay();","if(Q.mk)Q.mk(w.m,1);SCN.clinic.key()==='hug'&&jing('healed')||S.yay();"),
  ("if(o.home){later(.8,()=>say('大家都吃飽了！回家看醫生！'));return}","if(o.home)return;"),("if(D.home){if(D.t>8)go('home');return}","if(D.home)return bridgeHome(dt);"),("u=cl(.02+w.t*(port?.085:.065)","u=cl(.02+(w.wt||w.t)*(port?.085:.065)"),
  ("S.bell();S.yay();party(W/2,H*.5,40);if(w.set)","jing('island',.55)||(S.bell(),S.yay());party(W/2,H*.5,40);if(w.set)")):assert s.count(a)==1,(s.count(a),a[:70]);s=s.replace(a,b)
+# the animal calls first, then says its name (amb.js has the new enNow)
+i=s.index('function enNow(k){');j=s.index('\n',i);s=s[:i]+s[j+1:]
+for a,b in(("(k===enL&&T-enT<gap)","(k===enL&&T-enT<(gap&&VOICE['c_'+k]?gap+.9:gap))"),("function animal(k,x,y,s,o={}){","function animal(k,x,y,s,o={}){if(k===cryK&&T-cryT<cryD)o=cryO(o);"),
+ ("if(!s||m.win||m.eat||m.fin)return;if(m.pk)return pickDown();","if(!s||m.win||m.eat||m.fin)return;if(m.pk)return pickDown();if(guestTap(m,L))return;")):assert s.count(a)==1,(s.count(a),a);s=s.replace(a,b)
 import shutil,os;[shutil.copy(f,'game') for f in glob.glob('sound/*.mp3')];[os.remove(f) for f in glob.glob('game/*.webp') if not os.path.exists('pics/'+os.path.basename(f))];[shutil.copy(f,'game') for f in glob.glob('pics/*.webp')]
 # the curtain waits for the pictures of the next scene, three seconds at most
 a="if(tr.t>=.56&&!tr.m){";assert s.count(a)==1;s=s.replace(a,"if(tr.t>=.56&&!tr.m&&(tr.h=(tr.h||0)+dt)<3&&!worldReady(tr.s,tr.a))tr.t=.56;else if(tr.t>=.56&&!tr.m){")

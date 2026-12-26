@@ -1,0 +1,98 @@
+# 檔名 | 錄音的人 | 授權 | 原始出處 | 從哪裡下載 | sha256 前 16 碼。fetch.sh 照這張表下載到 raw/
+1-121951-A-8.wav | odilonmarcenaro | CC0 | https://www.freesound.org/people/odilonmarcenaro/sounds/121951/ | https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-121951-A-8.wav | 03ed7b103e873f07
+1-21189-A-10.wav | uberhuberman | CC0 | https://www.freesound.org/people/uberhuberman/sounds/21189/ | https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-21189-A-10.wav | 5f15ab2d8f6ef993
+1-44831-A-1.wav | fauxpress | CC0 | https://www.freesound.org/people/fauxpress/sounds/44831/ | https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-44831-A-1.wav | f8958a100e0b005c
+1-46938-A-7.wav | galeku | CC0 | https://www.freesound.org/people/galeku/sounds/46938/ | https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-46938-A-7.wav | d97f844fa224ecf1
+1-50623-A-15.wav | vibe_crc | CC0 | https://www.freesound.org/people/vibe_crc/sounds/50623/ | https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-50623-A-15.wav | 7d73ac9525cb81fe
+2-110011-A-5.wav | tuberatanka | CC0 | https://www.freesound.org/people/tuberatanka/sounds/110011/ | https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/2-110011-A-5.wav | 8b5c8afd02a5a79a
+2-118964-A-0.wav | esperri | CC0 | https://www.freesound.org/people/esperri/sounds/118964/ | https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/2-118964-A-0.wav | c684bc7d6ff7d8b9
+2-133863-A-11.wav | vhlam | CC0 | https://www.freesound.org/people/vhlam/sounds/133863/ | https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/2-133863-A-11.wav | a5dc90f79b7bfbe1
+3-134802-A-13.wav | ianjuby | CC0 | https://www.freesound.org/people/ianjuby/sounds/134802/ | https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/3-134802-A-13.wav | 1dd6708b6f727f3b
+3-156907-A-15.wav | Elfman-Rox | CC0 | https://www.freesound.org/people/Elfman-Rox/sounds/156907/ | https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/3-156907-A-15.wav | 713f2d9acc4ea229
+3-163727-A-3.wav | felix.blume | CC0 | https://www.freesound.org/people/felix.blume/sounds/163727/ | https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/3-163727-A-3.wav | ac4eeb35319ea2a6
+3-164592-A-15.wav | Adam_N | CC0 | https://www.freesound.org/people/Adam_N/sounds/164592/ | https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/3-164592-A-15.wav | 642600443ae4f0be
+3-257858-A-2.wav | tompallant | CC0 | https://www.freesound.org/people/tompallant/sounds/257858/ | https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/3-257858-A-2.wav | 5d8ae655c938c9f9
+4-133047-A-5.wav | temawas | CC0 | https://www.freesound.org/people/temawas/sounds/133047/ | https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/4-133047-A-5.wav | 28e3fb5e2dbc1898
+4-182613-A-11.wav | Carlvus | CC0 | https://www.freesound.org/people/Carlvus/sounds/182613/ | https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/4-182613-A-11.wav | c8b796cb2da15e66
+4-188287-A-9.wav | pepv | CC0 | https://www.freesound.org/people/pepv/sounds/188287/ | https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/4-188287-A-9.wav | d5c647f22d6e62b7
+4-204618-A-11.wav | jareilly | CC0 | https://www.freesound.org/people/jareilly/sounds/204618/ | https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/4-204618-A-11.wav | 5df6ab900126bb95
+5-208810-A-11.wav | monotraum | CC0 | https://www.freesound.org/people/monotraum/sounds/208810/ | https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/5-208810-A-11.wav | ab3b06f58d545c4d
+alligator-1.ogg | U.S. Fish and Wildlife Service | public domain | https://fws.gov/video/sound.htm | https://raw.githubusercontent.com/arianne/stendhal/HEAD/data/sounds/alligator-1.ogg | 7b25d5bfb54a2340
+bird-woodpecker-01.flac | Benboncan | CC BY 3.0 | https://freesound.org/people/Benboncan/sounds/66955/ | https://raw.githubusercontent.com/arianne/stendhal/HEAD/data/sounds/lossless_sources/bird-woodpecker-01.flac | 2424587b12387969
+cat-purr-1.flac | Belhene | CC0 | https://freesound.org/people/Belhene/sounds/157837/ | https://raw.githubusercontent.com/arianne/stendhal/HEAD/data/sounds/lossless_sources/cat-purr-1.flac | ad8251993a4d1342
+chicken-chick-1.flac | Barbamiz | CC0 | https://freesound.org/people/Barbamiz/sounds/116135/ | https://raw.githubusercontent.com/arianne/stendhal/HEAD/data/sounds/lossless_sources/chicken-chick-1.flac | 786a75f5236ef3c0
+dog-small-bark-1.flac | nfrae | CC0 | https://freesound.org/people/nfrae/sounds/100032/ | https://raw.githubusercontent.com/arianne/stendhal/HEAD/data/sounds/lossless_sources/dog-small-bark-1.flac | 4ddb73f91f0a918e
+elephant-2.flac | vataaa | CC0 | https://freesound.org/people/vataaa/sounds/148873/ | https://raw.githubusercontent.com/arianne/stendhal/HEAD/data/sounds/lossless_sources/elephant-2.flac | 77c9a4cdf5b82492
+horse-whinny-01.flac | foxen10 | CC0 | https://freesound.org/people/foxen10/sounds/149024/ | https://raw.githubusercontent.com/arianne/stendhal/HEAD/data/sounds/lossless_sources/horse-whinny-01.flac | 171a533f9b114aed
+kitten-meow-1.flac | videog | CC0 | https://freesound.org/people/videog/sounds/149191/ | https://raw.githubusercontent.com/arianne/stendhal/HEAD/data/sounds/lossless_sources/kitten-meow-1.flac | b78fe9dc4db2c13c
+kitten-mew-1.flac | Jordan Irwin (AntumDeluge) | CC0 | https://opengameart.org/node/81250 | https://raw.githubusercontent.com/arianne/stendhal/HEAD/data/sounds/lossless_sources/kitten-mew-1.flac | 3c5e3b8723ae1812
+lamb-01.flac | cognito perceptu | CC0 | https://freesound.org/people/cognito%20perceptu/sounds/88423/ | https://raw.githubusercontent.com/arianne/stendhal/HEAD/data/sounds/lossless_sources/lamb-01.flac | 59d89b579b4cba3e
+loop_river-01.flac | Adam_N | CC0 | https://freesound.org/people/Adam_N/sounds/166310/ | https://raw.githubusercontent.com/arianne/stendhal/HEAD/data/sounds/lossless_sources/loop/river-01.flac | b16768d5aa732268
+penguin-2.flac | Bidone | CC0 | https://freesound.org/people/Bidone/sounds/66150/ | https://raw.githubusercontent.com/arianne/stendhal/HEAD/data/sounds/lossless_sources/penguin-2.flac | 1080946cc9238972
+pig-squeal-01.ogg | unnamed | public domain | https://www.mediacollege.com/downloads/sound-effects/animals/pig/ | https://raw.githubusercontent.com/arianne/stendhal/HEAD/data/sounds/pig-squeal-01.ogg | 11c66282272ce6d7
+rat-squeak-02.flac | shyguy014 | CC0 | https://freesound.org/people/shyguy014/sounds/463789/ | https://raw.githubusercontent.com/arianne/stendhal/HEAD/data/sounds/lossless_sources/rat-squeak-02.flac | 812c076a267145f3
+rubber_toy-01.flac | Free-Rush | CC0 | https://freesound.org/people/Free-Rush/sounds/454575/ | https://raw.githubusercontent.com/arianne/stendhal/HEAD/data/sounds/lossless_sources/rubber_toy-01.flac | af0f919177d4cb9a
+s_bat_01.ogg | polymorpheva | CC0 | https://freesound.org/s/104205/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_bat_01.ogg | 46c05d9a33cd4b2e
+s_bear_01.ogg | U.S. Fish & Wildlife Service | CC0 | https://www.fws.gov/video/sound.htm | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_bear_01.ogg | 1b94b4cbed6880c8
+s_bear_02.ogg | U.S. Fish & Wildlife Service | CC0 | https://www.fws.gov/video/sound.htm | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_bear_02.ogg | 106d6c11a39fa046
+s_bees.ogg | tom_woysky | CC0 | https://freesound.org/s/243011/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_bees.ogg | cb706a2b13a04ee5
+s_bird_01.ogg | Jc Guan | CC0 | https://soundbible.com/340-Bird-Song.html | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_bird_01.ogg | 9a237241aadafdc0
+s_bird_02.ogg | Jc Guan | CC0 | https://soundbible.com/340-Bird-Song.html | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_bird_02.ogg | 1ada4b63e6f1b0fe
+s_bird_03.ogg | Jc Guan | CC0 | https://soundbible.com/340-Bird-Song.html | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_bird_03.ogg | 67f722efcbd61e72
+s_boing.ogg | reelworldstudio | CC0 | https://freesound.org/s/161122/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_boing.ogg | 88d6f30915d89c4f
+s_camel_01.ogg | craigsmith | CC0 | https://freesound.org/s/437937/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_camel_01.ogg | 7b000ac59025b9bd
+s_canary_02.ogg | MediaCollege.com | CC0 | https://www.mediacollege.com/downloads/sound-effects/animals/bird/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_canary_02.ogg | 3395a72912d70f42
+s_canary_03.ogg | MediaCollege.com | CC0 | https://www.mediacollege.com/downloads/sound-effects/animals/bird/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_canary_03.ogg | ed1389c73fd4f33b
+s_cow_moo_01.ogg | JosephSardin | CC0 | https://freesound.org/s/177253/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_cow_moo_01.ogg | a0d2d3a0b4a90548
+s_cow_moo_02.ogg | JosephSardin | CC0 | https://freesound.org/s/177253/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_cow_moo_02.ogg | 8bfd3c84b5af98be
+s_coyote_howl.ogg | rogerforeman | CC BY 3.0 | https://freesound.org/s/68067/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_coyote_howl.ogg | 321cc2e560722f1f
+s_cricket.ogg | GB01 | CC0 | https://freesound.org/s/530477/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_cricket.ogg | a8f863a0bfe53032
+s_dog_bark.ogg | ivolipa | CC0 | https://freesound.org/s/328730/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_dog_bark.ogg | c8375b9933f6b4a3
+s_dolphin_chirp.ogg | Nagaty Studio | CC BY | https://www.youtube.com/watch?v=AZuzadlAGL0 | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_dolphin_chirp.ogg | 266f433407876509
+s_dolphin_click.ogg | Nagaty Studio | CC BY | https://www.youtube.com/watch?v=AZuzadlAGL0 | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_dolphin_click.ogg | 376468529ef5e035
+s_duck_quack_03.ogg | dobroide / qubodup | CC BY 3.0 | https://freesound.org/s/442820/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_duck_quack_03.ogg | 22597bddad2ecc58
+s_elephant_trumpet.ogg | vataaa | CC0 | https://freesound.org/s/148873/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_elephant_trumpet.ogg | e92b810250e16dc9
+s_frog.ogg | kayceemixer | CC0 | https://freesound.org/s/251495/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_frog.ogg | dfb9ae14923630a8
+s_giraffe_hum.ogg | Anton Baotic, Florian Sicks, Angela S. Stoeger | CC BY-SA 4.0 | https://bmcresnotes.biomedcentral.com/articles/10.1186/s13104-015-1394-3#Sec10 | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_giraffe_hum.ogg | 2500430872ea6d25
+s_goat_bleat_01.ogg | Stephan | CC0 | https://pdsounds.org/pdsounds_files/files/audio/ziegengatter.mp3 | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_goat_bleat_01.ogg | 79dcd297068ca7d4
+s_gorilla_grunt.ogg | MediaCollege.com | CC0 | https://www.mediacollege.com/downloads/sound-effects/animals/primates/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_gorilla_grunt.ogg | c793a6372377c0cf
+s_gorilla_snarl_01.ogg | MediaCollege.com | CC0 | https://www.mediacollege.com/downloads/sound-effects/animals/primates/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_gorilla_snarl_01.ogg | 5be46026ab906594
+s_gorilla_snarl_02.ogg | MediaCollege.com | CC0 | https://www.mediacollege.com/downloads/sound-effects/animals/primates/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_gorilla_snarl_02.ogg | 646c87359855d838
+s_horse_neigh_01.ogg | GoodListener | CC BY 3.0 | https://freesound.org/s/322443/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_horse_neigh_01.ogg | b569ec1f33ffc291
+s_horse_snort_01.ogg | madklown | CC0 | https://freesound.org/s/184503/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_horse_snort_01.ogg | 5d5419c5ea467f5a
+s_horse_snort_02.ogg | 0_ciz | CC0 | https://freesound.org/s/475480/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_horse_snort_02.ogg | e361d86d2f770b44
+s_hyena_02.ogg | Mathevon N, Koralek A, Weldele M, Glickman S, Theunissen F | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Giggling_call_of_a_spotted_hyena_(Crocuta_crocuta)_-_1472-6785-10-9-S3.oga | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_hyena_02.ogg | b1af083173ac8bb1
+s_jaguar_saw.ogg | About Zoos | CC BY | https://www.youtube.com/watch?v=VJ0RCZXu0v4 | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_jaguar_saw.ogg | e32ad7624f903ecc
+s_lion_bellow.ogg | felix.blume | CC0 | https://freesound.org/s/405211/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_lion_bellow.ogg | 372abeb35ec0424c
+s_monkey_01.ogg | AntumDeluge | CC0 | https://opengameart.org/node/81240 | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_monkey_01.ogg | 40fd0b880956ec41
+s_monkey_02.ogg | AntumDeluge | CC0 | https://opengameart.org/node/81240 | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_monkey_02.ogg | 9c4b4268c0a24ae7
+s_monkey_03.ogg | AntumDeluge | CC0 | https://opengameart.org/node/81240 | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_monkey_03.ogg | 03632b0e989d0982
+s_mouse.ogg | AntumDeluge | CC0 | https://opengameart.org/node/16331 | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_mouse.ogg | b3e0307e635d5969
+s_owl_hoot.ogg | Anthousai | CC0 | https://freesound.org/s/398734/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_owl_hoot.ogg | 148145d9f8f28904
+s_parrot_01.ogg | Mings | CC BY 3.0 | https://freesound.org/s/160381/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_parrot_01.ogg | 10c129d4fc54b61c
+s_parrot_chirp.ogg | Mings | CC BY 3.0 | https://freesound.org/s/160381/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_parrot_chirp.ogg | 52d14a8ac535f83a
+s_parrot_whistle.ogg | Mings | CC BY 3.0 | https://freesound.org/s/160381/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_parrot_whistle.ogg | 5e69c6f2d953afc5
+s_peacock_01.ogg | dobroide | CC BY 3.0 | https://freesound.org/s/59186/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_peacock_01.ogg | a6a723fdeb2c3dfc
+s_peacock_02.ogg | MediaCollege.com | CC0 | https://www.mediacollege.com/downloads/sound-effects/animals/bird/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_peacock_02.ogg | 27d103024ba0a1d8
+s_penguin_02.ogg | Bidone | CC0 | https://freesound.org/s/66150/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_penguin_02.ogg | e290483aff9c9427
+s_pig_snort.ogg | yottasounds | CC BY 3.0 | https://freesound.org/s/174615/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_pig_snort.ogg | 4fe3721b6cd6cd8f
+s_pigeon.ogg | JavierSerrat | CC0 | https://freesound.org/s/524345/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_pigeon.ogg | 3c00892e8dff018a
+s_puppy_bark.ogg | moffet | CC0 | https://freesound.org/s/583142/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_puppy_bark.ogg | fa59370a3d73dba1
+s_quail.ogg | PrincessGrace | CC0 | https://freesound.org/s/329371/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_quail.ogg | fcfdc2de7a929878
+s_raccoon_chatter.ogg | jnargus | CC BY | https://www.youtube.com/watch?v=BGjFP1CP7E0 | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_raccoon_chatter.ogg | c5760a3413816ae6
+s_raccoon_chatter_baby_02.ogg | jnargus | CC BY | https://www.youtube.com/watch?v=BGjFP1CP7E0 | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_raccoon_chatter_baby_02.ogg | 103418de30fff044
+s_sea_lion_01.ogg | felix.blume | CC0 | https://freesound.org/s/499564/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_sea_lion_01.ogg | a4d94326782beead
+s_sea_lion_03.ogg | felix.blume | CC0 | https://freesound.org/s/499564/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_sea_lion_03.ogg | f079ea4b7ff2bd87
+s_seagull_01.ogg | squashy555 | CC0 | https://freesound.org/s/353416/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_seagull_01.ogg | df73d29b90a34869
+s_snake_rattle.ogg | U.S. Fish & Wildlife Service | CC0 | https://www.fws.gov/video/sound.htm | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_snake_rattle.ogg | 93488cb360ab7dde
+s_squirrel_01.ogg | bmccoy2 | CC BY 3.0 | https://freesound.org/s/342105/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_squirrel_01.ogg | 4a66a733e8c28e79
+s_squirrel_02.ogg | bmccoy2 | CC BY 3.0 | https://freesound.org/s/342105/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_squirrel_02.ogg | 3bd31cf85d41c4b2
+s_tiger_snarl_02.ogg | schots | CC0 | https://freesound.org/people/schots/sounds/439280/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_tiger_snarl_02.ogg | b7e966951fd98322
+s_toucan_01.ogg | Niels Krabbe | CC BY-SA 4.0 | https://www.xeno-canto.org/250531 | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_toucan_01.ogg | a44475c54def3e29
+s_vulture.ogg | AntumDeluge | CC0 | https://opengameart.org/node/16329 | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_vulture.ogg | 0a50009cb8a5b876
+s_whale.ogg | Ian Fairley | CC BY | https://www.youtube.com/watch?v=VIElj_SLxfc | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_whale.ogg | de5077a4a9acae61
+s_wolf_howl.ogg | killyourpepe | CC0 | https://freesound.org/s/395192/ | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_wolf_howl.ogg | f4e52824e500e6fb
+s_yak.ogg | AntumDeluge | CC0 | https://opengameart.org/node/98682 | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_yak.ogg | 0de3266dd949c7e7
+s_zebra.ogg | Peet J van Eeden | CC BY | https://www.youtube.com/watch?v=xjGJ_XMVTRE | https://raw.githubusercontent.com/AntumMT/mod-sounds/HEAD/sounds/sounds_zebra.ogg | bf86ad3b577de097
+snake-cobra-1.flac | Florian Reichelt | CC0 | https://freesound.org/s/423454/ | https://raw.githubusercontent.com/arianne/stendhal/HEAD/data/sounds/lossless_sources/snake-cobra-1.flac | 0e588e99a9fe9a89
+water-slosh-01.flac | pawsound | CC0 | https://freesound.org/people/pawsound/sounds/154881/ | https://raw.githubusercontent.com/arianne/stendhal/HEAD/data/sounds/lossless_sources/water-slosh-01.flac | 4a695edaca83eba4

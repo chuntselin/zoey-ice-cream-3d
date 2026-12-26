@@ -26,6 +26,10 @@ for q,f in enumerate(sorted(glob.glob('isl/*.js'))[1:]):
 # words the clinic shares with an island: every child visits the clinic, so do not wait for that island's file
 for k in E:
     if e.get(k) not in(None,N+1) and re.search(rf"'{k}'",open('clinic2.js').read()):e[k]=N+1
+# every animal's call (cry/mp3) goes where its name is
+import base64
+for f in glob.glob('cry/mp3/*.mp3'):
+    k=os.path.basename(f)[:-4];E['c_'+k]='data:audio/mpeg;base64,'+base64.b64encode(open(f,'rb').read()).decode();e['c_'+k]=e[k]
 for f in glob.glob('game/v*.js'):os.remove(f)
 for b in range(N+2):
     A={k:E[k] for k in sorted(E) if e.get(k,0)==b};B={k:V[k] for k in sorted(V) if z.get(k,0)==b}
