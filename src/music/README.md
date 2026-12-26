@@ -25,6 +25,7 @@ python3 check.py 輸出資料夾              # 四項檢查；後面加 1 2 3 4
 | `mood.py` | `home`、`clinic`、`ball`、`night` |
 | `songs.py` | 十一首兒歌：旋律、編曲、每首的主角樂器 |
 | `isles.py` | 二十座島路上的配樂：`python3 isles.py 輸出資料夾 [編號…]`，約 6 分鐘。長度有變要改 `../band.js` |
+| `park.py` | 旋轉木馬 `m_caro`（三拍子的遊樂園風琴）、晚安模式 `m_lull`（音樂盒，很慢很小聲） |
 | `arr.py` | 編曲工具：簡譜、和弦把位、弦樂走聲部、旋律的連音和換氣、撥弦與刷弦的型 |
 | `touch.py` | 觸控音效 |
 | `real.py`、`cc0.txt` | CC0 錄音樂器；`cc0.txt` 是用到的檔案和指紋 |

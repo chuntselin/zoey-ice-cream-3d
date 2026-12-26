@@ -16,6 +16,7 @@
 4-182613-A-11.wav | Carlvus | CC0 | https://www.freesound.org/people/Carlvus/sounds/182613/ | https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/4-182613-A-11.wav | c8b796cb2da15e66
 4-188287-A-9.wav | pepv | CC0 | https://www.freesound.org/people/pepv/sounds/188287/ | https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/4-188287-A-9.wav | d5c647f22d6e62b7
 4-204618-A-11.wav | jareilly | CC0 | https://www.freesound.org/people/jareilly/sounds/204618/ | https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/4-204618-A-11.wav | 5df6ab900126bb95
+4-232495-A-6.wav | eksaa | CC0 | https://www.freesound.org/people/eksaa/sounds/232495/ | https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/4-232495-A-6.wav | 7d9e39ac77e3d304
 5-208810-A-11.wav | monotraum | CC0 | https://www.freesound.org/people/monotraum/sounds/208810/ | https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/5-208810-A-11.wav | ab3b06f58d545c4d
 alligator-1.ogg | U.S. Fish and Wildlife Service | public domain | https://fws.gov/video/sound.htm | https://raw.githubusercontent.com/arianne/stendhal/HEAD/data/sounds/alligator-1.ogg | 7b25d5bfb54a2340
 bird-woodpecker-01.flac | Benboncan | CC BY 3.0 | https://freesound.org/people/Benboncan/sounds/66955/ | https://raw.githubusercontent.com/arianne/stendhal/HEAD/data/sounds/lossless_sources/bird-woodpecker-01.flac | 2424587b12387969

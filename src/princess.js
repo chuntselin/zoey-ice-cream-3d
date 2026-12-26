@@ -32,7 +32,7 @@ const fullWait=()=>runKeys().some(b=>runFull(b)&&PX.run[b].c.some(x=>!x));
 const ballOf=()=>{for(const b in PX.run)if(PX.run[b].c.every(x=>x))return+b;return-1};
 const got=lv=>WEAR[isl(lv)]?PX.h.includes(lv):lv<done; /* 住進花園了沒 */
 const wearRun=lv=>{const R=runOf(lv);if(R&&R.w>=0){const q=setsOf(isl(lv))[R.w];if(q)PX.o={...q}}};
-const afterClear=lv=>{const b=isl(lv),R=PX.run[b];if(R){const n=R.f.filter(x=>x).length,k=R.f.findIndex(x=>!x);if(k<0)return go('bridge',{isl:b,home:1});const a=b*5+k;return n===2?go('bub',a):n===4?go('corn',a):go('map',{auto:a})}const q=lv%5;q===4?go('party',{isl:b}):q===1?go('bub',lv+1):q===3?go('corn',lv+1):go('map',{auto:lv+1})};
+const afterClear=lv=>{const b=isl(lv),R=PX.run[b];if(R){const n=R.f.filter(x=>x).length,k=R.f.findIndex(x=>!x);if(k<0)return go('bridge',{isl:b,home:1});const a=b*5+k;return n===2?go(b%2?'slide':'bub',a):n===4?go(b%2?'caro':'corn',a):go('map',{auto:a})}const q=lv%5;q===4?go('party',{isl:b}):q===1?go(b%2?'slide':'bub',lv+1):q===3?go(b%2?'caro':'corn',lv+1):go('map',{auto:lv+1})};
 /* 布料花色：畫在白布上的一小塊，再鋪滿裙子 */
 const tileOf=(n,f)=>{const c=document.createElement('canvas');c.width=c.height=n;const o=g;g=c.getContext('2d');f(n);g=o;return c};
 const wrap=(n,x,y,f)=>{for(const a of[-n,0,n])for(const b of[-n,0,n])if(x+a>-60&&x+a<n+60&&y+b>-60&&y+b<n+60)at(x+a,y+b,1,f)};

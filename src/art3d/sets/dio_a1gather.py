@@ -56,7 +56,10 @@ def _():
     for x,z in((-.13,.30),(.13,.30),(0,.12)):egg((x,-.50+abs(z-.1)*.35,z),(.062,.03,.062),m('#5f3d26'),n=18)
 @toy('cocn1',2.3,.66,.50,light=SOFTL,pitch=22.,catch=False)
 def _():
-    for s in(-1,1):X=s*.60;egg((X,.05,-.08),(.52,.46,.40),m('#9a6a42',.92),(0,s*.12,0),44);o=cyl((X,-.02,.12),.50,.10,m('#fffdf6'),n=56,b=.04);o.scale=(1,.86,1);cyl((X,-.03,.165),.37,.04,mat('#f3fbff',.08,coat=1.),n=50,b=.01).scale=(1,.84,1)
+    B=m('#9a6a42',.92);q=RG(7)
+    for s in(-1,1):
+        X=s*.60;R=(0,s*.10,0);lathe((X,0,0),[(0,-.47),(.20,-.44),(.40,-.27),(.51,-.02),(.53,.14),(.49,.14),(.38,.0),(0,-.12)],B,n=56,rot=R,sc=(1,.90,1));lathe((X,0,0),[(0,-.06),(.28,-.02),(.375,.09),(.415,.20),(.50,.21),(.525,.13),(.44,.07),(0,-.10)],m('#fffdf6'),n=56,rot=R,sc=(1,.90,1));o=cyl((X,0,.075),.365,.03,mat('#b9e3f4',.05,coat=1.),n=50,rot=R,b=.006);o.scale=(1,.90,1)
+        for i in range(12):a=math.pi+math.pi*q.random();b=-.9+.8*q.random();tube([(X+.525*math.cos(a)*math.cos(b+d),.47*math.sin(a)*math.cos(b+d)-.012,.05+.50*math.sin(b+d)) for d in(-.09,0,.09)],.011,m(['#b5855a','#7d5231'][i%2]))
 ICE=lambda c='#bfe8fa':mat(c,.10,coat=1.)
 def iceblk(k):
     q=RG(6);box((0,0,.02),(1.30,1.0,1.02),ICE('#b8e4f8'),.12,8);box((-.10,-.10,.16),(.96,.84,.70),ICE('#d9f3ff'),.16,8)
@@ -91,9 +94,9 @@ def net(k):
     for j in range(12):a=TAU*j/12;tube([(.44*math.cos(a)*c,.38*math.sin(a)*c,z) for c,z in((1,.0),(.92,-.20),(.66,-.40),(.10,-.52))],.013,N)
     for c,z in((.95,-.12),(.84,-.28),(.62,-.41)):tube([(.44*c*math.cos(t),.38*c*math.sin(t),z) for t in[TAU*j/36 for j in range(36)]],.012,N,cyc=True)
     if k:q=RG(7);[ball((.34*r*math.cos(a),.28*r*math.sin(a),z),.092,CR(i),n=16) for i,(a,r,z) in enumerate((i*2.4,(i%7)/6.5,-.30+.33*(i/22)) for i in range(24))]
-@toy('net0',2.3,1.1,.70,light=SOFTL,pitch=22.,catch=False)
+@toy('net0',2.8,1.1,.70,light=SOFTL,pitch=22.,catch=False)
 def _():net(0)
-@toy('net1',2.3,1.1,.70,light=SOFTL,pitch=22.,catch=False)
+@toy('net1',2.8,1.1,.70,light=SOFTL,pitch=22.,catch=False)
 def _():net(1)
 @toy('cranf',1.1,.34,.30,light=SOFTL,pitch=24.,catch=False)
 def _():q=RG(8);[ball((.40*r*math.cos(a),.40*r*math.sin(a),.02+.10*(1-r)),.095,CR(i),n=18) for i,(a,r) in enumerate((i*2.4,((i+.5)/24)**.5) for i in range(24))]

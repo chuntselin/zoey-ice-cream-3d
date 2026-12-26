@@ -1,5 +1,5 @@
 /* ========== 3D 的診所：五間房間、床和櫃台都是算好的圖（art3d/sets/dio_rooms.py）；會動的東西照舊用程式畫 ========== */
-const ROOMC={exam:['#cfeee3','#f6d3b6'],dent:['#c3e2f5','#d3eadf'],pharm:['#e3b482','#e9c496'],ward:['#d9ccf3','#efc9b2'],recep:['#fbe6cf','#c4e2d3']};
+const ROOMC={exam:['#cfeee3','#f6d3b6'],dent:['#c3e2f5','#d3eadf'],pharm:['#e3b482','#e9c496'],ward:['#d9ccf3','#efc9b2'],recep:['#fbe6cf','#c4e2d3'],bed:['#b4bfec','#dcbb98']};
 /* 房間：牆腳線對準 fy。圖沒蓋到的地方補上牆和地板的顏色 */
 function roomPic(n,fy){const q='r_'+n+(port?'P':'L');if(!picOn(q))return false;const k=port?max(H/5.665,W/4.25):max(H/3.72,W/8.35);g.fillStyle=ROOMC[n][0];g.fillRect(0,0,W,fy);g.fillStyle=ROOMC[n][1];g.fillRect(0,fy,W,H-fy);return pic3(q,W/2,fy,k)}
 /* 圓圓厚厚的外框 */

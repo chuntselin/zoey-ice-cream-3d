@@ -247,7 +247,7 @@ r("const N=Math.ceil(LEVELS.length/5);let b=vWant","const N=Math.ceil(LEVELS.len
 r("Math.min(b+1,Math.ceil(LEVELS.length/5))];vNext()}","Math.min(b+1,Math.ceil(LEVELS.length/5)),Math.ceil(LEVELS.length/5)+1];vNext()}")
 r("vWant=[];\nwindow.VADD","vWant=[0,Math.ceil(LEVELS.length/5)+1];\nwindow.VADD",False)
 r("get px(){return PX},","get px(){return PX},px0:()=>okPx({}),save,homeFr,waitQ,")
-r("vFor(a);else vNext();","vFor(a);else{if(['clinic','castle','garden','closet','gala','dress','tale'].includes(s))vWant=[Math.ceil(LEVELS.length/5)+1,0];vNext()}")
+r("vFor(a);else vNext();","vFor(a);else{if(['clinic','castle','garden','closet','gala','dress','tale','park','slide','caro','sleep'].includes(s))vWant=[Math.ceil(LEVELS.length/5)+1,0];vNext()}")
 # a finger that went down during a transition (or on the previous screen) must not count as a tap on the new one
 r("Object.assign(ptr,{x,y,down:true,id,t:0,mv:0,","Object.assign(ptr,{x,y,down:true,sc:tr?'':scene,id,t:0,mv:0,")
 r("btnGo(k);return}if(tr)return;if(SCN[scene]&&SCN[scene].up)","btnGo(k);return}if(tr||ptr.sc!==scene)return;if(SCN[scene]&&SCN[scene].up)")
@@ -288,7 +288,7 @@ const SQ={end:0,zh:null,zt:0,en:null,et:0,load:0},acT=()=>ac?ac.currentTime:0;
 function en(k,gap=1.4){if(!ac||mute||!k||(k===enL&&T-enT<gap))return;if(SQ.zh||SQ.load||acT()<SQ.end){SQ.en=k;SQ.et=T;return}enNow(k)}
 function speechTick(){if(!ac||mute){SQ.zh=SQ.en=null;return}if(SQ.load)return;const c=acT();
  if(SQ.zh){if(T-SQ.zt>4){SQ.zh=null;return}if(SQ.end-c>1.8){zhStop();SQ.end=0}if(c<SQ.end||(en.end||0)>T)return;const t=SQ.zh;SQ.zh=null;SQ.load=1;
-  zhBuf(t).then(b=>{SQ.load=0;if(mute)return;if(!b){if(window.__vall)(window.__miss=window.__miss||[]).push(t);return}const o=ac.createBufferSource(),q=ac.createGain();o.buffer=b;q.gain.value=1.25;o.connect(q).connect(mg);o.start();zhSrc=o;SQ.end=acT()+b.duration+.1;duck(b.duration)}).catch(()=>{SQ.load=0});return}
+  zhBuf(t).then(b=>{SQ.load=0;if(mute)return;if(!b){if(window.__vall)(window.__miss=window.__miss||[]).push(t);return}const o=ac.createBufferSource(),q=ac.createGain();o.buffer=b;q.gain.value=scene==='sleep'?.72:1.25;o.connect(q).connect(mg);o.start();zhSrc=o;SQ.end=acT()+b.duration+.1;duck(b.duration)}).catch(()=>{SQ.load=0});return}
  if(SQ.en&&c>=SQ.end){const k=SQ.en;SQ.en=null;if(T-SQ.et<2.6)enNow(k)}}
 function enNow(k){""")
 i=s.index("function say(t){zhStop();");j=s.index("document.addEventListener('visibilitychange'",i)

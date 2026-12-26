@@ -8,6 +8,7 @@ for n in nm:add(n+'！叮叮，搖鈴鐺！')
 i=s.index("w={pour:");j=s.index("}[k]",i)
 for x in re.findall(r"'([^']*[\u4e00-\u9fff][^']*)'",s[i:j]):add(x)
 for x in re.findall(r"say:'([^']+)'",s):add(x)
+for x in re.findall(r"end:'([^']*[\u4e00-\u9fff][^']*)'",s):add(x)
 for x in re.findall(r"say\('([^']*[\u4e00-\u9fff][^']*)'\)",s):add(x)
 for k,n in dict(re.findall(r"(\w+):\{c:'#\w+',d:'#\w+',n:'([^']+)'\}",s)).items():
     if k not in('water','stickw','heartw','umb','flag') and not k.endswith('_w'):add(n+'的？咦！也好好吃！')

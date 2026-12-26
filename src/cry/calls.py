@@ -88,13 +88,16 @@ C={
 'butter':lambda:put([(i*.085,air(.06,700,3500,B),.35) for i in range(9)]+[(.1+.17*i,glock(f,.6),.4) for i,f in enumerate((1319,1568,2093,2637))]),'crab':lambda:put([(t,click(1900 if i%2 else 1450,8,1.4)) for i,t in enumerate((0,.11,.3,.41,.6,.71))]),
 # 19 南極
 'empe':lambda:am(Q('penguin-2',[(0,.5),(.76,1.22),(0,.5)],[.82,.8,.76],.0),15,.6),'orca':lambda:Q('s_whale',[(3.3,3.82),(.05,.55),(3.3,3.82)],[1.7,1.55,1.9],.05),'walrus':lambda:put([(0,R('s_sea_lion_03',.03,1.2,.88)),(1.0,whis([(0,900),(.5,1250),(1,1150)],.28,h=.2),.25)]),
-'squid':lambda:put([(t,whis([(0,f),(1,f*2.1)],.07,[(0,0),(.3,1),(1,0)],h=.2)) for t,f in((0,380),(.1,520),(.26,430),(.36,640),(.46,560),(.64,480))]),'peng100':lambda:Q('chicken-chick-1',[(0,.59)]*2,[1.,1.08],.04)}
+'squid':lambda:put([(t,whis([(0,f),(1,f*2.1)],.07,[(0,0),(.3,1),(1,0)],h=.2)) for t,f in((0,380),(.1,520),(.26,430),(.36,640),(.46,560),(.64,480))]),'peng100':lambda:Q('chicken-chick-1',[(0,.59)]*2,[1.,1.08],.04),
+# 採食材的母雞（不是客人）
+'henw':lambda:R('4-232495-A-6',.27,1.5)}
 TOP={'tiger':1.5,'wolf':1.9,'rooster':1.95,'whale':2.2,'donkey':1.5,'horse':1.6,'cow':1.5,'swallow':1.3}      # 可以比較長的
 def make(k):
     seed(sum(map(ord,k)));x=lp(C[k](),8500 if k in('snake','cobra2','cat') else 7000);return done(x,top=TOP.get(k,1.35),wet=-13 if k in('whale','orca','dolph','mummy') else -19,size=.55 if k in('whale','orca','dolph') else .22)
 
-if __name__=='__main__':      # python3 calls.py：全部算好，存成 mp3/
+if __name__=='__main__':      # python3 calls.py [名字 名字]：算好存成 mp3/，不寫名字就是全部
     import subprocess;os.makedirs(HERE+'/mp3',exist_ok=True);n=0
-    for k in C:
+    import sys
+    for k in sys.argv[1:] or C:
         x=make(k);p=f'{HERE}/mp3/{k}.mp3';subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar','44100','-ac','1','-i','-','-b:a','64k','-write_xing','0',p],input=x.astype('<f4').tobytes(),check=True);n+=os.path.getsize(p)
     print(len(C),'calls',n//1000,'KB')

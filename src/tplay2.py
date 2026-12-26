@@ -5,7 +5,8 @@ import io,json,os,random,socket,subprocess,sys,time
 from playwright.sync_api import sync_playwright
 PORT=int(os.environ.get('PORT','8123'));which=sys.argv[1] if len(sys.argv)>1 else 'LP';mode=sys.argv[2] if len(sys.argv)>2 else 'all'
 LV=[int(x) for x in os.environ.get('LEVELS','1,7,13,17').split(',')]      # Taiwan, Italy, Kenya, Japan; any others with LEVELS=22,36
-GL=[0,5,15];EV=['rain','ducks','bridge','peek','cloud','pick3','balloon','stone'];bad=[];random.seed(int(os.environ.get('SEED','5')))
+GL=[int(x) for x in os.environ.get('GL','0,5,15,10,20,50').split(',')];      # levels with gathering; all twenty are played by tgath.py
+EV=['rain','ducks','bridge','peek','cloud','pick3','balloon','stone'];bad=[];random.seed(int(os.environ.get('SEED','5')))
 s=open('game/index.html').read();k="const hot=window.claude";assert k in s;open('game/_t2.html','w').write(s.replace(k,"window.__ev=q=>eval(q);\n"+k,1))
 with socket.socket() as q:
     if q.connect_ex(('localhost',PORT)):subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'-d','game'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
@@ -125,7 +126,7 @@ def palm(p,o):
     g.run(1,2,'make');g.ev("(()=>{D.i=1;D.pop.fz=D.pop.grow=1;nextStep();return 0})()");time.sleep(1);X,y,r=g.ev("(()=>{const G=pickGeo();return[G.X,G.y,D.pk.r]})()")
     dn(9,X[(r+1)%3],h-6);time.sleep(.2);dn(1,X[r],y);time.sleep(.06);st=g.ev("[D.pk.st,D.pk.sel,D.pk.r]");mv(1,w*.5,h*.4);ok(f'{o} palm on the tray, the finger still drags',st[0]=='ask' and st[1]==st[2] and g.ev("ptr.down"),st);up(1);time.sleep(.15);ok(f'{o} and chooses',g.ev("D.pk&&D.pk.st")=='ok',g.ev("D.pk&&D.pk.st"));up(9)
     g.run(6,1,ev='rain');g.ev("(()=>{D.x=D.ev.x-60;return 0})()");time.sleep(1);dn(9,w-10,h-10);time.sleep(.1);x,y=g.ev("[D.ev.x1,D.ev.y1]");dn(1,x,y);time.sleep(.4);t=g.ev("ROAD.rain.to(roadG(D))");mv(1,t[0],t[1]+60*g.ev("wS()"),14);time.sleep(.5);ok(f'{o} umbrella dragged beside a resting palm',g.ev("D.ev.q")==2,g.ev("D.ev.q"));up(1);up(9)
-    g.run(2,3,'make');g.ev("(()=>{D.i=D.L.steps.length-2;D.pop.fz=D.pop.grow=1;nextStep();return 0})()");time.sleep(1.3);dn(9,w-10,h-10);q=g.ev("(()=>{const v=D.sv,G=shareGeo(D,lay()),c=lay().crew;return[G.home(0),[c[1].x,c[1].y-90*c[1].s]]})()");dn(1,*q[0]);mv(1,*q[1]);up(1);time.sleep(.2);ok(f'{o} sharing beside a resting palm',g.ev("D.sv.cnt")==1,g.ev("D.sv.cnt"));up(9);time.sleep(.1);ok(f'{o} nothing stays pressed',not g.ev("ptr.down") and g.ev("PT.size")==0)
+    g.run(2,3,'make');g.ev("(()=>{D.i=D.L.steps.length-2;D.pop.fz=D.pop.grow=1;nextStep();return 0})()");time.sleep(.6);g.g.wait_for_function("window.__ev(\"D.sv&&D.sv.st==='go'\")",timeout=20000);time.sleep(.3);dn(9,w-10,h-10);q=g.ev("(()=>{const v=D.sv,G=shareGeo(D,lay()),c=lay().crew;return[G.home(0),[c[1].x,c[1].y-90*c[1].s]]})()");dn(1,*q[0]);mv(1,*q[1]);up(1);time.sleep(.6);ok(f'{o} sharing beside a resting palm',g.ev("D.sv.cnt")==1,g.ev("D.sv.cnt"));up(9);time.sleep(.1);ok(f'{o} nothing stays pressed',not g.ev("ptr.down") and g.ev("PT.size")==0)
     ok('no page error',not g.e,g.e[:1]);g.b.close()
 def resume(p):
     # an old save in the middle of a run and of a dessert: goes on in the round it is in, nothing is lost

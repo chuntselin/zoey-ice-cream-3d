@@ -6,8 +6,8 @@ for i,(a,n,b) in enumerate(L):
     e.setdefault(a,i//5+1);z[n+'！叮叮，搖鈴鐺！']=i//5+1
     for t in re.findall(r"(?:want|yum):'([^']+)'",b):z.setdefault(t,i//5+1)
 core=open('base.html').read()+open('scenes.js').read()+open('map.js').read()+open('rounds.js').read()+open('road.js').read()+open('gather.js').read()
-home=open('princess.js').read()+open('clinic.js').read()+open('clinic2.js').read()+open('castle.js').read()+open('code.js').read()
-# princess, clinic and castle speech goes in its own file (N+1), fetched right after the shared one
+home=open('princess.js').read()+open('clinic.js').read()+open('clinic2.js').read()+open('castle.js').read()+open('code.js').read()+open('play.js').read()+open('travel.js').read()+open('sleep.js').read()
+# princess, clinic, castle, park, crossing and bedroom speech goes in its own file (N+1), fetched right after the shared one
 pack='\n'.join(open(x).read() for x in glob.glob('isl/*.js'))
 for k in E:
     if k not in e and not re.search(rf"\b{k}\b",pack) and re.search(rf"'{k}'",home) and not re.search(rf"['\"]{k}['\"]",core):e[k]=N+1
@@ -23,6 +23,14 @@ for q,f in enumerate(sorted(glob.glob('isl/*.js'))[1:]):
         if k not in e and re.search(rf"'{k}'",t) and not re.search(rf"\b{k}\b",core):e[k]=q+4
     for k in V:
         if k not in z and "'"+k+"'" in t:z[k]=q+4
+# gathering on the first level of an island (gather2.js): its lines and words go with that island
+_g=open('gather2.js').read();_t={}
+for lv,k in re.findall(r"(\d+):'(\w+)'",_g[_g.index('Object.assign(GATH,{'):].split('})')[0]):
+    m=re.search(rf"^GA\.{k}=.*?(?=^GA\.|\Z|^/\*)",_g,re.S|re.M)[0]
+    for q in re.findall(r"'([^']+)'",m):_t.setdefault(q,[]).append(int(lv)//5+1)
+for q,b in _t.items():
+    if q in V and "'"+q+"'" not in core and q not in z:z[q]=b[0] if len(set(b))==1 else 0
+    if q in E and q not in e and not re.search(rf"\b{q}\b",core):e[q]=b[0] if len(set(b))==1 else 0
 # words the clinic shares with an island: every child visits the clinic, so do not wait for that island's file
 for k in E:
     if e.get(k) not in(None,N+1) and re.search(rf"'{k}'",open('clinic2.js').read()):e[k]=N+1

@@ -1,7 +1,7 @@
-/* ========== 先去採食材，再回來做冰（草稿：三座島的第一關）==========
+/* ========== 先去採食材，再回來做冰：每座島的第一關 ==========
  走到客人那裡搖完鈴 → 採食材 8–10 秒 → 廚房。GATH[關]＝玩哪一種；有採食材的關卡，路上就不放小事件
  honey 挖蜂蜜：沾一沾蜂巢，流到罐子裡　milk 擠牛奶：往下拉或一直點　berry 採草莓：點一顆、數一顆
- 要多一種：GA 加一項（say、end、en、N、geo、down、upd、hint、draw），GATH 填關卡 */
+ 這個檔是前三種和共用的流程，其他十七座島在 gather2.js。要多一種：GA 加一項（say、end、en、N、pics、geo、down、upd、hint、draw），GATH 填關卡 */
 const GATH={0:'honey',5:'milk',15:'berry'},GA={};
 /* 整個遊戲的第一關維持最簡單，第一次玩時不去採 */
 const gatherOf=lv=>GATH[lv]&&(lv>0||done>0)?GATH[lv]:null;
@@ -15,7 +15,7 @@ SCN.gather={song:'farm',lim:()=>D.st!=='go'?99:TAU['g_'+D.k]?3:.9,
  move(dx,dy){const w=D,E=GA[w.k];if(w.st==='go'&&E.move)E.move(w,gatG(),dx,dy)},
  up(){const w=D,E=GA[w.k];if(E.up)E.up(w,gatG())},
  hint(P){const w=D;return w.st==='go'?GA[w.k].hint(P,w,gatG()):P(W/2,H*.4)},
- draw(){const w=D,G=gatG(),fin=w.st==='fin';scenery(LEVELS[w.lv].bg,420,G.y,G.s);GA[w.k].draw(w,G);const Z=GA[w.k].zoey(G);zoey(Z[0],Z[1],G.s*Z[2],{push:!fin,walk:0,cheer:fin,happy:fin||w.pr>.5});if(GA[w.k].front)GA[w.k].front(w,G)}};
+ draw(){const w=D,G=gatG(),fin=w.st==='fin';scenery(LEVELS[w.lv].bg,420,G.y,G.s);GA[w.k].draw(w,G);const Z=GA[w.k].zoey(G,w);zoey(Z[0],Z[1],G.s*Z[2],GA[w.k].pose?GA[w.k].pose(w,fin):{push:!fin,walk:0,cheer:fin,happy:fin||w.pr>.5});if(GA[w.k].front)GA[w.k].front(w,G)}};
 
 /* ---------- 挖蜂蜜 ---------- */
 const beeS=(x,y,s,f=1)=>at(x,y,s,()=>{g.scale(f,1);for(const k of[-1,1])el(k*6-2,-17,8,13,'rgba(225,244,255,.9)',k*.4+sin(T*40)*.25),st(INK,2);el(0,0,19,15,'#ffd23f');st(INK,2.8);for(const k of[-5,5])ln([[k,-12],[k,12]],'#4a3a34',5);el(13,-3,2.4,3,INK);el(12,4,3.4,2.2,'rgba(255,120,120,.6)')});

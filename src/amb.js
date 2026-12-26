@@ -7,7 +7,7 @@ function enNow(k){const q='c_'+k,h=VOICE[q]&&!CRYX[q];
  if(!VB[k]||h&&!VB[q]){const t0=T;en.w=k;if(!VOICE[k])return;Promise.all([VB[k]||decE(k),!h||VB[q]||decE(q).catch(()=>{CRYX[q]=1})]).then(()=>{if(en.w===k&&T-t0<.9)en(k,0)}).catch(()=>{});return}
  en.w=0;enL=k;enT=T;for(const s of[enSrc,crySrc])try{s&&s.stop()}catch(e){}crySrc=null;
  const n=ac.currentTime,c=h&&VB[q],d=c?min(c.duration*.93,1.7):0,P=(b,v,t)=>{const o=ac.createBufferSource(),g=ac.createGain();o.buffer=b;g.gain.value=v;o.connect(g).connect(mg);o.start(t);return o};
- if(c){crySrc=P(c,.62,n);cryK=k;cryT=T;cryD=d}duck(d+VB[k].duration);enSrc=P(VB[k],1.35,n+d);en.end=T+d+VB[k].duration}
+ if(c){crySrc=P(c,.62,n);cryK=k;cryT=T;cryD=d}duck(d+VB[k].duration);enSrc=P(VB[k],scene==='sleep'?.75:1.35,n+d);en.end=T+d+VB[k].duration}
 
 /* 廚房裡點客人：牠叫一聲、說名字，不會動到正在做的冰 */
 function guestTap(m,L){if(m.free||m.sv||m.gs||m.pk||m.ord||ptr.y>L.cy-6||Math.hypot(ptr.x-L.ax,ptr.y-(L.ay-128*L.as))>60*L.as)return false;idle=0;if(T-(m.gt||-9)>2.2){m.gt=T;en(m.L.a);party(ptr.x,ptr.y,7)}return true}
