@@ -31,7 +31,7 @@ function footOf(m){const k=m.height/900,h=Math.round(140*k),c=mkc(m.width,h),x=c
  if(d&&!S.mb){S.mb=soften(S.m);S.fb=soften(S.f)}const G=gy+(d?90*s:0),
  run=(c,w,h,par,y)=>{w*=s;let x=-((wx*par*s)%w);if(x>0)x-=w;for(;x<W;x+=w)g.drawImage(c,x,y,w+.7,h*s)};
  const hz=G-(HZ(by)-16)*s;fw?run(d?S.fb:S.f,fw,fu+fd,.15,G-(22+fu)*s):run(d?S.fb:S.f,1209.6,460.8,.15,hz-446.4*s);const u=p.sky[2]||'#fff1dc';g.save();g.globalAlpha=N?.22:.34;g.fillStyle=lg(hz-190*s,hz+6*s,rgb0(u),u);g.fillRect(0,hz-190*s,W,196*s);g.restore();
- run(d?S.mb:S.m,1680,900,1,G+9*s-600*s);if(G+300*s<H){const m=d?S.mb:S.m,x=S[d?'xb':'xm']||(S[d?'xb':'xm']=footOf(m));let y=G+(309-40)*s,i=1;for(;y<H;y+=100*s,i++){const w=1680*s;let X=-(((wx+i*430)*s)%w);if(X>0)X-=w;for(;X<W;X+=w)g.drawImage(x,X,y,w+.7,140*s)}}
+ run(d?S.mb:S.m,1680,900,1,G+9*s-600*s);/* 採食材時背景放得低，雨林的樹頂會被切平：把最上面那一段倒過來接上去 */const yT=G+9*s-600*s;if(k==='jungle'&&yT>0&&S.m){const c=d?S.mb:S.m,h=min(yT,300*s);g.save();g.translate(0,yT*2);g.scale(1,-1);g.beginPath();g.rect(0,yT,W,h);g.clip();run(c,1680,900,1,yT);g.restore()}if(G+300*s<H){const m=d?S.mb:S.m,x=S[d?'xb':'xm']||(S[d?'xb':'xm']=footOf(m));let y=G+(309-40)*s,i=1;for(;y<H;y+=100*s,i++){const w=1680*s;let X=-(((wx+i*430)*s)%w);if(X>0)X-=w;for(;X<W;X+=w)g.drawImage(x,X,y,w+.7,140*s)}}
  if(d){g.fillStyle=N?'rgba(70,50,110,.18)':'rgba(255,240,226,.24)';g.fillRect(0,0,W,H)}}}
 const rgb0=c=>{const h=c.length===4?'#'+[1,2,3].map(i=>c[i]+c[i]).join(''):c;return'rgba('+[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join()+',0)'};
 /* ---- 換場景時，等布景載好才打開（最多等三秒） ---- */

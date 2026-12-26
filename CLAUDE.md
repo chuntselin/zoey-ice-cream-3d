@@ -97,9 +97,9 @@ GitHub Pages 讀的是 `gh-pages` 分支，內容等於 `docs/`，只由 `releas
 
 ## 測試
 
-看畫面用 `look.py out.jpg L home,walk:0,make:3:2`（`場景:關卡:秒數:衣服`）、`lookan.py` 全部動物、`lookdish.py` 全部冰品、`lookcl.py` 看診每一步。`tband.py` 音樂和主題曲、`tsnd.py` 叫聲和環境聲、`tride.py` 救護車和號碼牌、`tside.py` 新舊兩版互不影響、`tcost.py` 看每一格要畫多久、`tclin2.py` 看診、`tplay2.py` 三輪與路上的事、`tgath.py` 二十座島的採食材、`tfun.py` 遊樂園、坐船坐火車、晚安模式。
+看畫面用 `look.py out.jpg L home,walk:0,make:3:2`（`場景:關卡:秒數:衣服`）、`lookan.py` 全部動物、`lookdish.py` 全部冰品、`lookcl.py` 看診每一步。`tband.py` 音樂和主題曲、`tsnd.py` 叫聲和環境聲、`tride.py` 救護車和號碼牌、`tside.py` 新舊兩版互不影響、`tcost.py` 看每一格要畫多久、`tcanv.py` 每一格不能開新的畫布（會讓 iPad 發燙變慢；動物會變形的姿勢用 `toy.js` 的 `liveOf` 記住畫好的）、`tclin2.py` 看診、`tplay2.py` 三輪與路上的事、`tgath.py` 二十座島的採食材、`tfun.py` 遊樂園、坐船坐火車、晚安模式。
 
-`saves.py` 舊存檔、`tcode.py` 進度代碼與舊截圖、`tcard.py` 進度卡讀回流程、`ut.py 0 100 L` 逐關、`tslow.py L 0 100` 小孩按很久又會晃的手指逐關（機器太忙時 `ut.py` 會誤判卡住，單獨重跑那幾關再看）、`tall20.py L 0 20` 每座島完整流程、`tmonk3.py L 7 1 6` 亂點、`tweb.py` 離線與更新、`thome.py` 回首頁鈕、`tbar.py` iPad 狀態列會不會蓋到畫面、`trx.py 0` 動物受傷時的動作、`tclip.py` 圖有沒有被切邊、`ttouch.py` 小孩的手（手掌、滑開、按鈕大小）和出錯自動復原。`L` 是橫向，`P` 是直向。
+`saves.py` 舊存檔、`tcode.py` 進度代碼與舊截圖、`tcard.py` 進度卡讀回流程、`ut.py 0 100 L` 逐關、`tslow.py L 0 100` 小孩按很久又會晃的手指逐關（機器太忙時 `ut.py` 會誤判卡住，單獨重跑那幾關再看）、`tall20.py L 0 20` 每座島完整流程、`tmonk3.py L 7 1 6` 亂點、`tweb.py` 離線與更新、`thome.py` 回首頁鈕、`tbar.py` iPad 狀態列會不會蓋到畫面、`trx.py 0` 動物受傷時的動作、`tclip.py` 圖有沒有被切邊、`trot.py LP all` 玩到一半把平板轉方向、`ttouch.py` 小孩的手（手掌、滑開、按鈕大小）和出錯自動復原。`L` 是橫向，`P` 是直向。
 
 ## 錄音
 

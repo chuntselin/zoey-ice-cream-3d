@@ -18,8 +18,8 @@ class G:
         s.b=p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"]);s.c=s.b.new_context(viewport=dict(width=w,height=h),has_touch=touch);s.g=s.c.new_page();s.w,s.h=w,h;s.e=[];s.g.on('pageerror',lambda x:s.e.append(str(x)+' '+str(x.stack)[:300]))
         s.g.goto(f'http://localhost:{PORT}/_t2.html');s.g.wait_for_function("window.__ev&&window.__ev('!!GI&&!!DI')",timeout=90000)
         if not touch:s.g.mouse.click(3,h-3)
-        # every step of a recipe is written down inside the page; looking from outside now and then would miss the quick ones
-        s.ev("(()=>{SPD=%d;window.STEPS=[];const n0=nextStep;nextStep=(...a)=>{n0(...a);window.STEPS.push(D.i)};return 0})()"%spd)
+        # every step of a recipe and every picture-card question is written down inside the page; looking from outside now and then would miss the quick ones
+        s.ev("(()=>{SPD=%d;window.STEPS=[];const n0=nextStep;nextStep=(...a)=>{n0(...a);window.STEPS.push(D.i)};window.CARDS=0;const p0=pickNew;pickNew=m=>{const r=p0(m);if(r)window.CARDS++;return r};return 0})()"%spd)
     def ev(s,q):return s.g.evaluate("q=>window.__ev(q)",q)
     def wait(s,dt):s.g.wait_for_function("t=>window.__ev('T')>t",arg=s.ev("T")+dt,timeout=60000)
     def shot(s):
@@ -27,7 +27,7 @@ class G:
         return Image.open(io.BytesIO(s.g.screenshot())).convert('RGB')
     # a run in round r (1..3) on the island of level lv, the levels before it already fed
     def run(s,lv,r,scene='walk',ev=None):
-        s.ev("(()=>{localStorage.removeItem('zoeyq.save');window.STEPS=[];const lv=%d,b=isl(lv);done=max(lv+1,%d);SV.cur=null;tr=null;speakQ=[];PX=okPx({v:2,t:2,own:{},rd:{[b]:%d},run:{[b]:{w:%d,f:[0,1,2,3,4].map(i=>i<lv%%5?1:0),c:[0,0,0,0,0]}},lr:b,h:[]});for(const k in taught)delete taught[k];enter('%s',lv);%s;return 0})()"%(lv,lv//5*5+(5 if r>1 else lv%5+1),r-1,(r-1)%3,scene,f"roadSet(D,'{ev}')" if ev else ''))
+        s.ev("(()=>{localStorage.removeItem('zoeyq.save');window.STEPS=[];window.CARDS=0;const lv=%d,b=isl(lv);done=max(lv+1,%d);SV.cur=null;tr=null;speakQ=[];PX=okPx({v:2,t:2,own:{},rd:{[b]:%d},run:{[b]:{w:%d,f:[0,1,2,3,4].map(i=>i<lv%%5?1:0),c:[0,0,0,0,0]}},lr:b,h:[]});for(const k in taught)delete taught[k];enter('%s',lv);%s;return 0})()"%(lv,lv//5*5+(5 if r>1 else lv%5+1),r-1,(r-1)%3,scene,f"roadSet(D,'{ev}')" if ev else ''))
     def hint(s,path=False):return s.ev("(()=>{const h=hint();if(!h)return null;const q=[h.x,h.y];if(%s&&h.path)for(let i=0;i<=10;i++)q.push(h.path(i/10));return q})()"%('true' if path else 'false'))
     def tap(s,x,y,j=10):
         x=min(s.w-3,max(3,x+random.uniform(-j,j)));y=min(s.h-3,max(3,y+random.uniform(-j,j)));s.g.mouse.move(x,y);s.g.mouse.down();s.g.mouse.up()
@@ -74,7 +74,8 @@ def levels(p,o,how):
         for r in(1,2,3) if how=='tap' or lv in LV else(1,):
             g.run(lv,r);log=[];t=g.play(('clear',),how,wrong=r==2 and lv in LV,log=log);n=g.ev("LEVELS[%d].steps.length"%lv);seen=g.ev('window.STEPS');T[lv,r]=t
             ev=next((k[5].rstrip('01') for k in log if k[5]),'-' if lv not in GL else 'gather '+g.ev(f"GATH[{lv}]"))
-            good=t is not None and set(range(n))<=set(seen) and (r!=2 or any(k[3] for k in log)) and (r!=3 or any(k[4].startswith('eat') for k in log)) and g.ev("SV.cur===null&&PX.run[%d].f[%d]===1&&PX.rd[%d]===%d"%(lv//5,lv%5,lv//5,r-1) if r>1 else "PX.run[%d].f[%d]===1"%(lv//5,lv%5))
+            good=t is not None and set(range(n))<=set(seen) and (r!=2 or g.ev('window.CARDS')>0) and (r!=3 or any(k[4].startswith('eat') for k in log)) and g.ev("SV.cur===null&&PX.run[%d].f[%d]===1&&PX.rd[%d]===%d"%(lv//5,lv%5,lv//5,r-1) if r>1 else "PX.run[%d].f[%d]===1"%(lv//5,lv%5))
+            if not good:print('      steps seen',seen,'of',n,'cards',g.ev('window.CARDS'),'eaten',[k[4] for k in log if k[4]][-1:],g.ev("JSON.stringify([SV.cur,PX.run[%d],PX.rd])"%(lv//5)),flush=True)
             ok(f'{o} {how} level {lv} round {r}',good,f'{t:.0f} s, on the road: {ev}' if t else str(log[-3:]))
             if g.e:ok('no page error',False,g.e[0]);g.b.close();return T
     miss=g.ev("(window.__miss||[]).length");ok('no missing recordings asked for by old code',not miss,g.ev("JSON.stringify(window.__miss||[])"));g.b.close();return T
