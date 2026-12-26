@@ -1727,7 +1727,7 @@ const okSave=q=>q&&typeof q==='object'&&Number.isFinite(+q.done);
  1. 欄位只能增加，不能改名、改意思或刪掉；不認得的欄位原樣留著，退回舊版也不會掉
  2. 每個版本的存檔樣本放在 tests/saves，上線前每一份都要讀得回來
  3. 每次打開先把上次的存檔留一份（zoeyq.b0 最新，共三份；換版本時一定留），主存檔讀不到就用最新的備份 */
-const VER=207,SK='zoeyq.save',BK=['zoeyq.b0','zoeyq.b1','zoeyq.b2'];let XT={},XP={};
+const VER=208,SK='zoeyq.save',BK=['zoeyq.b0','zoeyq.b1','zoeyq.b2'];let XT={},XP={};
 const rdS=k=>{try{const q=JSON.parse(localStorage.getItem(k)||'null');return okSave(q)?q:null}catch(e){return null}};
 const keepX=q=>{for(const k in q)if(!(k in SV)&&k!=='px'&&k!=='ver')XT[k]=q[k];const o=outPx();if(q.px&&typeof q.px==='object')for(const k in q.px)if(!(k in o))XP[k]=q.px[k]};
 function bakup(q){try{const b=rdS(BK[0]),A=JSON.stringify(q);if(b&&(JSON.stringify(b)===A||(b.ver||0)===(q.ver||0)&&(q.ver||0)===VER&&(+q.t||0)-(+b.t||0)<144e5))return;for(let i=2;i>0;i--){const v=localStorage.getItem(BK[i-1]);if(v)localStorage.setItem(BK[i],v)}localStorage.setItem(BK[0],A)}catch(e){}}
@@ -3467,28 +3467,38 @@ const mkc=(w,h)=>{const c=document.createElement('canvas');c.width=max(1,w);c.he
 function bakeNow(key,r,box,kind,S=2){const o=PUFF.bake({Q:r.Q,C:r.C,box,S,kind,hd:r.hd,q:1});if(!o)return LM[key]={none:1,box};const c=mkc(o.w,o.h*2),x=c.getContext('2d');x.putImageData(new ImageData(o.px,o.w,o.h*2),0,0);return LM[key]={c,w:o.w,h:o.h,H:o.h,ox:0,oy:0,box,kind}}
 function paint(x,Q,C,sel){const P=q=>{x.beginPath();for(const s of q.p){s.forEach((v,i)=>i?x.lineTo(v[0],v[1]):x.moveTo(v[0],v[1]))}},K=k=>{if(k===null||k===undefined)return;K(C[k].up);P(C[k]);x.clip()};x.lineCap=x.lineJoin='round';
  for(const q of Q){if(sel&&!sel(q))continue;if(q.t==='f'||q.t==='s'){x.save();K(q.k);x.globalAlpha=q.a;P(q);if(q.t==='f'){x.fillStyle=q.c;x.fill()}else{x.strokeStyle=q.c;x.lineWidth=q.w;x.stroke()}x.restore()}else if(q.t==='t'){x.save();x.transform(...q.m);x.globalAlpha=q.a;x.fillStyle=q.c;x.font=q.f;x.textAlign=q.al;x.textBaseline=q.bl;x.fillText(q.s,q.x,q.y);x.restore()}}}
-/* 平塗的顏色 × 光 + 反光。邊緣先往外多塗一點，乘上去才不會有白邊 */
-function compose3(r,m,box,z,sel){const w=Math.ceil(box[2]*z),h=Math.ceil(box[3]*z),F=mkc(w,h),f=F.getContext('2d');f.setTransform(z,0,0,z,-box[0]*z,-box[1]*z);paint(f,r.Q,r.C,sel);if(!m||m.none)return F;
- const A=mkc(w,h),a=A.getContext('2d'),sx=(box[0]-m.box[0])/m.box[2]*m.w,sy=(box[1]-m.box[1])/m.box[3]*m.h,sw=box[2]/m.box[2]*m.w,sh=box[3]/m.box[3]*m.h;for(const[u,v]of[[-1,0],[1,0],[0,-1],[0,1]])a.drawImage(F,u,v);a.drawImage(F,0,0);a.imageSmoothingQuality='high';
- a.globalCompositeOperation='multiply';a.drawImage(m.c,sx+m.ox,sy+m.oy,sw,sh,0,0,w,h);a.globalCompositeOperation='lighter';a.drawImage(m.c,sx+m.ox,sy+m.oy+m.H,sw,sh,0,0,w,h);a.globalCompositeOperation='destination-in';a.drawImage(F,0,0);return A}
+/* 平塗的顏色 × 光 + 反光。邊緣先往外多塗一點，乘上去才不會有白邊。給了 out 就畫在那張畫布上，不開新的 */
+let SCF=null;const wipe=(c,w,h,grow)=>{if(grow?c.width<w||c.height<h:c.width!==w||c.height!==h){c.width=grow?max(c.width,w):w;c.height=grow?max(c.height,h):h}const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.imageSmoothingQuality='low';x.clearRect(0,0,w,h);return x};
+function compose3(r,m,box,z,sel,out){const w=Math.ceil(box[2]*z),h=Math.ceil(box[3]*z),nl=!m||m.none,F=out?nl?out:SCF||(SCF=mkc(w,h)):mkc(w,h),f=out?wipe(F,w,h,!nl):F.getContext('2d');f.setTransform(z,0,0,z,-box[0]*z,-box[1]*z);paint(f,r.Q,r.C,sel);if(nl)return F;
+ const A=out||mkc(w,h),a=out?wipe(A,w,h):A.getContext('2d'),sx=(box[0]-m.box[0])/m.box[2]*m.w,sy=(box[1]-m.box[1])/m.box[3]*m.h,sw=box[2]/m.box[2]*m.w,sh=box[3]/m.box[3]*m.h;for(const[u,v]of[[-1,0],[1,0],[0,-1],[0,1],[0,0]])a.drawImage(F,0,0,w,h,u,v,w,h);a.imageSmoothingQuality='high';
+ a.globalCompositeOperation='multiply';a.drawImage(m.c,sx+m.ox,sy+m.oy,sw,sh,0,0,w,h);a.globalCompositeOperation='lighter';a.drawImage(m.c,sx+m.ox,sy+m.oy+m.H,sw,sh,0,0,w,h);a.globalCompositeOperation='destination-in';a.drawImage(F,0,0,w,h,0,0,w,h);return A}
 const zNow=()=>{const m=g.getTransform();return Math.hypot(m.a,m.b)},zFit=k=>{for(const z of[.5,.75,1,1.4,2,2.8,4])if(k<=z*1.08)return z;return 4};
 /* lk：光圖的名字。口味、顏色不同但形狀一樣的共用一張，算的時候不畫上面的水果 */
 function lit(key,fn,kind='prop',t=.35,pad=4,lk=key){if(RCO||LIT0)return fn();let c=LC.get(key);if(!c){const r=record(fn,t);c={r,box:allBox(r.Q,pad)};LC.set(key,c)}let m=LM[lk];if(!m){if(LSYNC){let q=c;if(lk!==key){const f0=fruit;fruit=()=>{};try{const u=record(fn,t);q={r:u,box:allBox(u.Q,pad)}}finally{fruit=f0}}m=bakeNow(lk,q.r,q.box,kind)}else{want(lk);return fn()}}c.u=T;
- const z=zFit(zNow());if(c.z!==z||c.m!==m||!c.pic){lcTrim();c.z=z;c.m=m;c.pic=compose3(c.r,m,c.box,z)}g.drawImage(c.pic,c.box[0],c.box[1],c.box[2],c.box[3])}
+ const z=zFit(zNow());if(c.z!==z||c.m!==m||!c.pic){lcTrim();c.z=z;c.m=m;c.pic=compose3(c.r,m,c.box,z,0,c.pic||mkc(1,1))}g.drawImage(c.pic,c.box[0],c.box[1],c.box[2],c.box[3])}
 /* 光圖檔：每隻動物一張（四個姿勢並排），其他小東西合成一張。用到才載，太久沒用的先丟掉 */
 let LIT0=0;function want(key){const an=key.startsWith('an:'),k=an?key.split(':')[1]:'*',B=an?LPK.a[k]:LPK.m[key];if(!B)return 0;const A=LAT[k];if(A&&A.c){A.t=T;if(!LM[key])packIn(k,A.c);return 1}if(!A||A.e<performance.now()){LAT[k]={e:performance.now()+15000,s:performance.now(),t:T};picGet(an?'a_'+k+'.webp':'a__.webp',c=>{LAT[k]={c,t:T};packIn(k,c);const a=Object.keys(LAT).filter(q=>q!=='*'&&LAT[q].c);if(a.length>11){a.sort((x,y)=>LAT[x].t-LAT[y].t);for(const q of a.slice(0,a.length-10)){if(T-LAT[q].t<6)break;/* 正在畫面上的不能丟 */if(LAT[q].c)cFree(LAT[q].c);delete LAT[q];for(const p of['i','a','h0','h1'])delete LM['an:'+q+':'+p]}}})}return performance.now()-LAT[k].s<1600?2:0}
 function packIn(k,c){if(k==='*'){for(const q in LPK.m){const[ox,oy,w,h,...box]=LPK.m[q];LM[q]={c,w,h,H:LPK.H,ox,oy,box}}return}let x=0;const B=LPK.a[k],H=c.height/2;['i','a','h0','h1'].forEach((p,i)=>{const b=B[i],w=b[2]*2,h=b[3]*2;LM['an:'+k+':'+p]={c,w,h,H,ox:x,oy:0,box:b};x+=w})}
 /* 上好色的圖最多留七十份 */
-function lcTrim(){let n=0;for(const c of LC.values())if(c.pic||c.body)n++;if(n<70)return;[...LC.values()].filter(c=>c.pic||c.body).sort((a,b)=>(a.u||0)-(b.u||0)).slice(0,24).forEach(c=>{c.pic=c.body=c.head=c.post=null;c.z=0;c.m=null})}
-/* ---- 動物 ---- 姿勢固定的先畫好存著；頭和身體分開，頭會輕輕晃。會變形的動作（滾、噴水、張嘴）每一格重畫，光用同一張 */
+function lcTrim(){let n=0;for(const c of LC.values())if(c.pic||c.body)n++;if(n<70)return;[...LC.values()].filter(c=>c.pic||c.body).sort((a,b)=>(a.u||0)-(b.u||0)).slice(0,24).forEach(c=>{for(const q of[c.pic,...(c.cv||[])])if(q)q.width=q.height=0;c.cv=c.pic=c.body=c.head=c.post=null;c.z=0;c.m=null})}
+/* ---- 動物 ---- 姿勢固定的先畫好存著；頭和身體分開，頭會輕輕晃。會變形的動作（滾、噴水、張嘴）另外畫，光用同一張 */
+/* 頭、身體、蓋在臉上的東西各一張。cv 是可以重複用的畫布 */
+function partsOf(A,r,m,box,z,cv){const last=r.Q.map(q=>q.t==='eye'||q.t==='mouth').lastIndexOf(true),face=r.Q.filter(q=>q.t==='eye'||q.t==='mouth'),post=r.Q.filter((q,i)=>i>last&&last>=0&&q.p&&face.some(e=>{const b=qBox(q),R=e.r*1.15;return b[0]<e.x[0]+R&&b[2]>e.x[0]-R&&b[1]<e.x[1]+R&&b[3]>e.x[1]-R})),ps2=new Set(post),o=i=>cv&&(cv[i]||(cv[i]=mkc(1,1)));
+ A.face=face;A.body=compose3(r,m,box,z,q=>!q.hd&&!ps2.has(q),o(0));A.head=r.hd?compose3(r,m,box,z,q=>q.hd&&!ps2.has(q),o(1)):null;A.post=post.length?compose3(r,m,box,z,q=>ps2.has(q),o(2)):null}
+/* 會變形的：畫的時候記下它看了哪些設定（張嘴、開心……），那些設定沒變就用上次畫好的，不必每一格重畫。一個姿勢最多留三份，畫布輪著用 */
+const LV=new Map(),nv=v=>v===true?1:v||0;
+function liveOf(ck,f,o,t,c,m,z){let L=LV.get(ck);if(!L)LV.set(ck,L=[]);for(const e of L)if(e.z===z&&e.m===m&&e.rd.every(q=>nv(o[q[0]])===q[1])){e.u=T;return e}
+ const rd=new Map(),r=chibi(record(()=>f(new Proxy(o,{get:(q,p)=>{const v=q[p];if(typeof p==='string')rd.set(p,nv(v));return v}})),t));let e=L.length<3?null:L.reduce((a,b)=>a.u<b.u?a:b);if(!e)L.push(e={cv:[]});partsOf(e,r,m,c.box,z,e.cv);e.z=z;e.m=m;e.r=r;e.rd=[...rd];e.u=T;return e}
+function lvTrim(){for(const[k,L]of LV){for(let i=L.length;i--;)if(T-L[i].u>3||L[i].u>T){for(const c of L[i].cv)if(c)c.width=c.height=0;L.splice(i,1)}if(!L.length)LV.delete(k)}}
+setInterval(()=>{if(!document.hidden)lvTrim()},2000);
 const AN0={},SIMPLE=new Set(['happy','ask','look','blink','wink','mouth','chew','sad','ec','u','bob']),AMOUTH={};
 const poseOf=o=>o.happy?'h'+(Math.floor(T*6)&1):o.ask?'a':'i',POSE={i:[{},.35],a:[{ask:1},.35],h0:[{happy:1},PI/20],h1:[{happy:1},PI*3/20]};
 function toyAnimal(k,o){const f=AN0[k];if(RCO||LIT0)return f(o);
  if(REC){const R0=REC,G=g,r=chibi(record(()=>f(o),.35)),M=(q,e)=>{const h=r.hd?e||r.isH(q[1]):0,p=!r.hd?[q[0],q[1]]:h?r.H(e?q[0]*(e===2?CH.ex:1):q[0],q[1]+(e===2?CH.ey:0)):r.B(q[0],q[1]),z=!r.hd?1:h?CH.h*(e===2?CH.e:1):CH.b;return recP(p[0],p[1],q[2]*z,q[3]*z)};g=G;for(const e of r.R.e)R0.e.push(M(e,2));for(const b of r.R.b)R0.b.push(M(b,0));R0.p=R0.p||r.R.p;R0.w=R0.w||r.R.w;if(r.R.m)R0.m=M(r.R.m,1);return}
  const col=LOOK[k]||'',odd=Object.keys(o).some(q=>o[q]!==undefined&&!SIMPLE.has(q)),ps=poseOf(o),key='an:'+k+':'+ps,ck=key+':'+col;if(AMOUTH[k]===undefined){const a=record(()=>f({mouth:.7}),.35).Q,b=record(()=>f({}),.35).Q;AMOUTH[k]=a.length!==b.length||a.some((q,i)=>q.p&&JSON.stringify(q.p)!==JSON.stringify(b[i].p))?1:0}
  let c=LC.get(ck);if(!c){const r=chibi(record(()=>f(POSE[ps][0]),POSE[ps][1]));c={r,box:allBox(r.Q,6)};LC.set(ck,c)}let m=LM[key];if(!m){if(LSYNC)m=bakeNow(key,c.r,c.box,'toy');else{if(want(key)===2&&g===main)return;if(!(m=LM[key]))return f(o)}}c.u=T;if(LAT[k])LAT[k].t=T;
- const z=zFit(zNow()),live=odd||AMOUTH[k]&&((o.mouth||0)>.05||o.chew||o.happy);let r=c.r,A=c;if(live){r=chibi(record(()=>f(o),POSE[ps][1]));A={box:c.box}}
- if(live||c.z!==z||c.m!==m||!c.body){if(!live)lcTrim();A.z=z;A.m=m;const last=r.Q.map(q=>q.t==='eye'||q.t==='mouth').lastIndexOf(true),face=r.Q.filter(q=>q.t==='eye'||q.t==='mouth'),post=r.Q.filter((q,i)=>i>last&&last>=0&&q.p&&face.some(e=>{const b=qBox(q),R=e.r*1.15;return b[0]<e.x[0]+R&&b[2]>e.x[0]-R&&b[1]<e.x[1]+R&&b[3]>e.x[1]-R})),ps2=new Set(post);A.face=face;A.body=compose3(r,m,c.box,z,q=>!q.hd&&!ps2.has(q));A.head=r.hd?compose3(r,m,c.box,z,q=>q.hd&&!ps2.has(q)):null;A.post=post.length?compose3(r,m,c.box,z,q=>ps2.has(q)):null}
+ const z=zFit(zNow()),live=odd||AMOUTH[k]&&((o.mouth||0)>.05||o.chew||o.happy);let r=c.r,A=c;
+ if(live){A=liveOf(ck,f,o,POSE[ps][1],c,m,z);r=A.r}else if(c.z!==z||c.m!==m||!c.body){lcTrim();c.z=z;c.m=m;partsOf(c,r,m,c.box,z,c.cv||(c.cv=[]))}
  const b=c.box,D=p=>p&&g.drawImage(p,b[0],b[1],b[2],b[3]);D(A.body);g.save();if(r.hd){const y=r.ny*CH.b;g.translate(0,y);g.rotate(o.bob===0?0:sin(T*1.7+k.length)*.028);g.translate(0,-y)}D(A.head);const sf=sfFace;for(const q of A.face){if(q.t==='eye'){sfFace=q.sf;eye(q.x[0],q.x[1],q.r,o,q.wh)}else mouth(q.x[0],q.x[1],q.r,o)}sfFace=sf;D(A.post);g.restore()}
 for(const k in AN){AN0[k]=AN[k];AN[k]=o=>toyAnimal(k,o||{})}
 /* 風景：每種風景的小物件輪著用，才不用每一格都算新的 */
@@ -3560,7 +3570,7 @@ function footOf(m){const k=m.height/900,h=Math.round(140*k),c=mkc(m.width,h),x=c
  if(d&&!S.mb){S.mb=soften(S.m);S.fb=soften(S.f)}const G=gy+(d?90*s:0),
  run=(c,w,h,par,y)=>{w*=s;let x=-((wx*par*s)%w);if(x>0)x-=w;for(;x<W;x+=w)g.drawImage(c,x,y,w+.7,h*s)};
  const hz=G-(HZ(by)-16)*s;fw?run(d?S.fb:S.f,fw,fu+fd,.15,G-(22+fu)*s):run(d?S.fb:S.f,1209.6,460.8,.15,hz-446.4*s);const u=p.sky[2]||'#fff1dc';g.save();g.globalAlpha=N?.22:.34;g.fillStyle=lg(hz-190*s,hz+6*s,rgb0(u),u);g.fillRect(0,hz-190*s,W,196*s);g.restore();
- run(d?S.mb:S.m,1680,900,1,G+9*s-600*s);if(G+300*s<H){const m=d?S.mb:S.m,x=S[d?'xb':'xm']||(S[d?'xb':'xm']=footOf(m));let y=G+(309-40)*s,i=1;for(;y<H;y+=100*s,i++){const w=1680*s;let X=-(((wx+i*430)*s)%w);if(X>0)X-=w;for(;X<W;X+=w)g.drawImage(x,X,y,w+.7,140*s)}}
+ run(d?S.mb:S.m,1680,900,1,G+9*s-600*s);/* 採食材時背景放得低，雨林的樹頂會被切平：把最上面那一段倒過來接上去 */const yT=G+9*s-600*s;if(k==='jungle'&&yT>0&&S.m){const c=d?S.mb:S.m,h=min(yT,300*s);g.save();g.translate(0,yT*2);g.scale(1,-1);g.beginPath();g.rect(0,yT,W,h);g.clip();run(c,1680,900,1,yT);g.restore()}if(G+300*s<H){const m=d?S.mb:S.m,x=S[d?'xb':'xm']||(S[d?'xb':'xm']=footOf(m));let y=G+(309-40)*s,i=1;for(;y<H;y+=100*s,i++){const w=1680*s;let X=-(((wx+i*430)*s)%w);if(X>0)X-=w;for(;X<W;X+=w)g.drawImage(x,X,y,w+.7,140*s)}}
  if(d){g.fillStyle=N?'rgba(70,50,110,.18)':'rgba(255,240,226,.24)';g.fillRect(0,0,W,H)}}}
 const rgb0=c=>{const h=c.length===4?'#'+[1,2,3].map(i=>c[i]+c[i]).join(''):c;return'rgba('+[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join()+',0)'};
 /* ---- 換場景時，等布景載好才打開（最多等三秒） ---- */
