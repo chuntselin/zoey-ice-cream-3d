@@ -102,11 +102,14 @@ GitHub Pages 讀的是 `gh-pages` 分支，內容等於 `docs/`，只由 `releas
 ./voice-setup.sh                       # 下載模型，約 1.5 GB
 python3 build.py && python3 lines2.py  # 列出所有句子
 python3 rec_tw.py && python3 qa_tw.py  # 錄新句子並檢查
-python3 rec_tw.py pack                 # 併入 data/voice-zh.js
+python3 voice/ear.py                   # 檢查聲調；要先設 QIXUAN、VOCODER，見 voice/README.md
+python3 voice/retake.py 新句子.json 7   # 有怪的才需要：多錄幾次，留最好的
+python3 rec_tw.py pack                 # 調年輕（voice/young.py），併入 data/voice-zh.js
 python3 rec_en.py                      # extra_en.json 裡的新英文
 ```
 
 - `spk.py` 決定實際念的句子（台灣口語），`twg2p.py` 是教育部讀音
+- 旁白的聲音是使用者選的「3 號，年輕一點」：`voice/young.py`，`mouth=1.06, key=.8`，不要改。他聽得出聲調怪的句子，例如「好好吃」第二個「好」往上揚會像斷句；`voice/ear.py` 量得出來
 - `rec_tw.py pack` 需要全部句子的 wav；只補少數幾句時，直接把新句子的 mp3 併進 `data/voice-zh.js`，不要整批重打包
 
 ## 隱私

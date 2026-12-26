@@ -62,7 +62,7 @@ QR 裡是整份存檔，所以一張截圖就能全部讀回來，不用登入�
 
 ## 來源
 
-- 中文旁白：[ZipVoice](https://github.com/k2-fsa/ZipVoice)（Apache 2.0），參考音取自聯發科創新基地 [BreezyVoice](https://github.com/mtkresearch/BreezyVoice) 官方範例（Apache 2.0）
+- 中文旁白：[ZipVoice](https://github.com/k2-fsa/ZipVoice)（Apache 2.0），參考音取自聯發科創新基地 [BreezyVoice](https://github.com/mtkresearch/BreezyVoice) 官方範例（Apache 2.0）；再用 [OpenVPI 的聲碼器](https://github.com/openvpi/vocoders)（CC BY-NC-SA 4.0）把聲音調得年輕一點
 - 英文單字：[Kokoro](https://github.com/hexgrad/kokoro)（Apache 2.0）
 - 字型：jf open 粉圓 Huninn（OFL）；夜市招牌的字是 Noto Sans CJK TC（OFL），只留用到的字
 - 主題曲、心情音樂、短曲：自己作曲，音色取自 Fluid (R3) SoundFont，© 2000-2002, 2008 Frank Wen（MIT），全文在 [src/sound/LICENSE.md](src/sound/LICENSE.md)

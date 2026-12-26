@@ -5,11 +5,14 @@ from spk import spk
 EX=['翅膀刺到了，痛痛！','身體刺到了，痛痛！','肚子擦破皮了！','頭上黏到葉子了！','刷一刷，刷乾淨！']
 L=json.load(open('lines.json'));L+=[t for t in EX if t not in L];fn=lambda t:'tts/tw/'+hashlib.md5(spk(t).encode()).hexdigest()[:16]+'.wav'
 if 'pack' in sys.argv:
-    from tts2 import master,mp3
+    from tts2 import master,mp3;import pyloudnorm as pyln;sys.path.insert(0,'voice');from young import young,SR      # needs VOCODER, see voice/README.md
+    met=pyln.Meter(SR,block_size=.2)
+    from twg2p import g2p
+    def done(y,o,n):y=master(young(y,o,n),SR);y=y*10**((-17-met.integrated_loudness(y))/20);z=abs(y);return mp3(np.where(z>.78,np.sign(y)*(.78+.16*np.tanh((z-.78)/.16)),y),64,SR)
     V={} if 'all' in sys.argv else json.loads(open('data/voice-zh.js').read().split('window.VZH=')[1].rstrip().rstrip(';'));V={t:V[t] for t in L if t in V};n=0      # only lines that have no recording in the game yet; 'pack all' redoes every line that has a wav
     for t in L:
         if t in V:continue
-        if os.path.exists(fn(t)):y,o=sf.read(fn(t));V[t]=mp3(master(y,o),56);n+=1
+        if os.path.exists(fn(t)):y,o=sf.read(fn(t));V[t]=done(y,o,len([1 for c,p in g2p(spk(t)) if p]));n+=1
         else:print('missing',t)
     open('data/voice-zh.js','w').write('/* 中文旁白：台灣國語女聲 */\nwindow.VZH='+json.dumps(V,indent=0,ensure_ascii=False)+';\n');print('packed',len(V),'new',n);sys.exit()
 from zv import *;from asrm import hear,score;from wavinfo import f0s;from speechmos import dnsmos;import scipy.signal as ss

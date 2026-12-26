@@ -11,8 +11,8 @@ def master(a,sr=24000):
     en=np.sqrt(np.convolve(a**2,np.ones(480)/480,'same'))+1e-5;g=np.minimum(1,(.13/en))**.35;g=np.convolve(g,np.ones(480)/480,'same');a=a*g    # gentle levelling
     a=np.r_[a,np.zeros(4000)];a=a+.055*np.convolve(a,ir)[:len(a)]                                                                              # a touch of room
     f=np.minimum(1,np.arange(len(a))/120.)*np.minimum(1,np.arange(len(a))[::-1]/2400.);a=a*f;l=met.integrated_loudness(a);a=a*10**((-17-l)/20);p=np.abs(a).max();return a*(.95/p) if p>.95 else a
-def mp3(a,br):
-    sf.write('t.wav',a,24000);subprocess.run(f'ffmpeg -y -loglevel error -i t.wav -ac 1 -b:a {br}k t.mp3',shell=True,check=True);return 'data:audio/mpeg;base64,'+base64.b64encode(open('t.mp3','rb').read()).decode()
+def mp3(a,br,sr=24000):
+    sf.write('t.wav',a,sr);subprocess.run(f'ffmpeg -y -loglevel error -i t.wav -ac 1 -b:a {br}k t.mp3',shell=True,check=True);return 'data:audio/mpeg;base64,'+base64.b64encode(open('t.mp3','rb').read()).decode()
 if __name__=='__main__':
     src=open('tts.py').read();T=eval(re.search(r"T=(dict\(.*?\))\nA=",src,re.S)[1])
     E=Kokoro('tts/kokoro-v1.0.onnx','tts/voices-v1.0.bin');ev='af_heart';A={}

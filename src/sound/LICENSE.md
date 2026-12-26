@@ -18,6 +18,7 @@ Frère Jacques、Pop! Goes the Weasel、London Bridge、Lavender's Blue、Hot Cr
 - 不能用別的名字稱呼這個歌聲；不能拿這些歌聲去訓練或複製成別的聲音（包括講話的聲音）
 - 模型檔不放進 repo
 - 聲碼器：DiffSinger Community Vocoder「PC-NSF-HiFiGAN 2025.02」，OpenVPI Team，CC BY-NC-SA 4.0（非商業使用）：<https://github.com/openvpi/vocoders>
+- 中文旁白不是用這個聲庫做的（條款不准）。旁白只借用同一個聲碼器把聲音調得年輕一點，做法在 `../voice/`
 
 英文口號一部分用同一個聲庫唱，一部分用 Kokoro-82M（Apache 2.0）的英文女聲變成小朋友：<https://huggingface.co/hexgrad/Kokoro-82M>
 
