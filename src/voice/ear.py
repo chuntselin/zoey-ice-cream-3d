@@ -113,11 +113,18 @@ def syl(k):
         pau=k['q'][ix[0]-1]/FR*1000 if k['ph'][ix[0]-1]=='SP' and i else 0;nx=i+1<len(k['ch']) and k['ph'][ix[-1]+1]!='SP'
         R.append(dict(c=c,t=int(s[-1]),x=(f(.15),f(.5),f(.85)),ms=(b[ix[-1]+1]-b[ix[0]])/FR*1000,pau=pau,nx=nx))
     return R
+def lowhigh(R,i):
+    """第 i、i+1 個字是「第二聲或變調的第三聲」接第三聲：前一個往上或平，後一個要低，後面的字再高起來。
+    反過來念成前低後高就不對，例如「好好吃」念成「好好睡覺」的「好好」。0 是對的，超過 2 聽得出來"""
+    a,b=R[i]['x'],R[i+1]['x'];lo=(b[1]+b[2])/2;z=max(0,lo-a[2]-1)*.5+max(0,b[2]-min(b[:2])-1.5)*.6
+    if i+2<len(R) and R[i+1]['nx'] and R[i+2]['t'] in(1,4):z+=max(0,3-(R[i+2]['x'][1]-lo))*.5
+    return z
 def faults(k):
     """哪裡不對：[(字, 第幾個, 怎麼了, 多嚴重)]"""
     R=syl(k);F=[];ms=np.median([r['ms'] for r in R])
     for i,r in enumerate(R):
         a,m,e=r['x'];up=e-min(a,m)
+        if r['t'] in(2,3) and r['nx'] and i+1<len(R) and R[i+1]['t']==3 and lowhigh(R,i)>2:F.append((r['c']+R[i+1]['c'],i,'low-high %.1f'%lowhigh(R,i),lowhigh(R,i)-1))
         if r['t']==3 and r['nx'] and up>2.5:F.append((r['c'],i,'up %.1f'%up,up-2.5))
         if r['t']==4 and e-max(a,m)>1.5:F.append((r['c'],i,'rise %.1f'%(e-max(a,m)),e-max(a,m)-1))
         if r['t']==1 and r['nx'] and max(a,m)-e>6:F.append((r['c'],i,'fall %.1f'%(max(a,m)-e),max(a,m)-e-6))

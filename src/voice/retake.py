@@ -9,10 +9,11 @@ import numpy as np,soundfile as sf,ear;os.chdir(ear.SRC);sys.argv=['x']
 from zv import *;from spk import spk;from asrm import hear,score
 M=subprocess.Popen([os.environ.get('MOS_PYTHON','python3'),H+'/mos.py'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True);M.stdout.readline()
 def mos(p):M.stdin.write(p+'\n');M.stdin.flush();return float(M.stdout.readline())
-def haohao(R):      # 好好吃、好好喝
+def haohao(R):      # 好好吃、好好喝：第一個好往上或平、不拖長，第二個好壓低，直接接吃
     z=0
-    for a,b,e in zip(R,R[1:],R[2:]):
-        if a['c']==b['c']=='好' and e['c'] in '吃喝':z+=max(0,a['ms']-300)/90+max(0,110-a['ms'])/25+max(0,b['ms']-260)/80+max(0,b['x'][2]-min(b['x'][:2])-1.2)*.9+max(0,b['x'][2]-e['x'][0]+.5)*.5+(b['pau']+e['pau'])/25
+    for i in range(len(R)-2):
+        a,b,e=R[i:i+3]
+        if a['c']==b['c']=='好' and e['c'] in '吃喝':z+=max(0,a['ms']-300)/90+max(0,110-a['ms'])/25+max(0,b['ms']-260)/80+ear.lowhigh(R,i)*.8+(b['pau']+e['pau'])/25
     return z
 if A:W,N=json.load(open(A[0])),int(A[1])
 else:
@@ -23,13 +24,13 @@ Z_=Z([spk(t) for t in W]+[RT],D,'encoder.onnx','decoder.onnx',guid=1.);os.makedi
 for n,t in enumerate(W):
     s=spk(t);k=ear.get(t);R=[]
     def judge(p):
-        y,o=sf.read(p);kk=ear.place(k,y,o);F=ear.faults(kk);h=haohao(ear.syl(kk));F=[f for f in F if not(h or '好好' in s and f[0]=='好')];q=score(s,hear(y,o));m=mos(p);R.append((min(q,.95)*4+m*.9-1.1*min(3,sum(f[3] for f in F))-h,p,round(q,2),round(m,2),[f[0]+' '+f[2] for f in F]));return R[-1]
+        y,o=sf.read(p);kk=ear.place(k,y,o);F=ear.faults(kk);h=haohao(ear.syl(kk));F=[f for f in F if not('好好' in s and f[0] in('好','好好'))];q=score(s,hear(y,o));m=mos(p);R.append((min(q,.95)*4+m*.9-1.1*min(3,sum(f[3] for f in F))-h,p,round(q,2),round(m,2),[f[0]+' '+f[2] for f in F]+(['好好 %.1f'%h] if h>.6 else [])));return R[-1]
     old=judge(ear.fn(t))
     for i in range(N):
         y,o=Z_.say(s,RT,REF,RO,(.92,.88,.95,.90,.96,.93,.97,.86)[i%8],6);p=os.path.abspath('tts/work/take_%s_%d.wav'%(hashlib.md5(s.encode()).hexdigest()[:10],i));sf.write(p,y,o,subtype='FLOAT');judge(p);b=max(R)
         if i>=2 and b[2]>=.93 and not b[4] and b[3]>=max(2.9,old[3]):break
     b=max(R)
-    if b is not old:shutil.move(ear.fn(t),'tts/tw_old/');shutil.copy(b[1],ear.fn(t))
+    if b is not old:f=ear.fn(t);shutil.move(f,'tts/tw_old/%s_%d.wav'%(os.path.basename(f)[:-4],time.time()));shutil.copy(b[1],f)
     for r in R[1:]:os.remove(r[1])
     print(n+1,'/',len(W),'%.0fs'%(time.time()-t0),s,'| 舊',old[3],old[4],'| 新' if b is not old else '| 留舊的',b[3],b[2],b[4],flush=True)
 M.stdin.close()
