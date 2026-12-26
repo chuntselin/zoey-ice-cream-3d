@@ -33,7 +33,7 @@ eye=function(x,y,r,o,white=true){if(REC)REC.e.push(recP(x,y,r,r));const E='#3a21
  if(o.wink&&x*o.wink>0&&!o.happy)return L(lc,r*.3,()=>{g.moveTo(x-r*.78,y+r*.1);g.quadraticCurveTo(x,y+r*.72,x+r*.78,y+r*.1)});
  if(o.happy)return L(lc,r*.32,()=>{g.moveTo(x-r*.88,y+r*.34);g.bezierCurveTo(x-r*.55,y-r*.66,x+r*.55,y-r*.66,x+r*.88,y+r*.34)});
  if(o.blink)return L(lc,r*.3,()=>{g.moveTo(x-r*.84,y);g.quadraticCurveTo(x,y+r*.6,x+r*.84,y)});
- const l=o.look||[0,0],a=x+l[0]*r*.13,b=y+l[1]*r*.12,q=white?1:1.12,c=(X,Y,A,B,f)=>{g.beginPath();g.ellipse(X,Y,A,B,0,0,7);g.fillStyle=f;g.fill()};if(dk)c(x,y,r*1.22*q,r*1.30*q,'#e9cba6');
+ const l=o.look||[0,0],a=x+l[0]*r*.13,b=y+l[1]*r*.12,q=white?1:1.12,c=(X,Y,A,B,f)=>{g.beginPath();g.ellipse(X,Y,A,B,0,0,7);g.fillStyle=f;g.fill()};if(dk)c(x,y,r*1.22*q,r*1.30*q,o.ec||'#e9cba6');
  const A=r*.86*q,B=r*.98*q;c(a,b,A,B,E);g.save();g.beginPath();g.ellipse(a,b,A*.9,B*.91,0,0,7);g.clip();c(a,b+B*.95,A*.95,B*.6,'#9a5a30');g.restore();c(a-A*.31+l[0]*r*.05,b-B*.37,A*.33,B*.32,'#fff');c(a+A*.35,b+B*.4,A*.155,B*.137,'#fff')};
 mouth=function(x,y,w,o){const m=o.chew?.25+.25*sin(T*16):(o.mouth||0),L=(fn,W2)=>{g.beginPath();fn();g.strokeStyle='#7a3f33';g.lineWidth=W2;g.lineCap=g.lineJoin='round';g.stroke()};
  if(m>.06||o.happy){const q=max(m,o.happy?.6:0),h=w*2*q,P=()=>{g.beginPath();g.moveTo(x-w*.86,y-w*.04);g.quadraticCurveTo(x,y+w*.12,x+w*.86,y-w*.04);g.quadraticCurveTo(x+w*1.1,y-w*.04,x+w*1.02,y+h*.24);g.quadraticCurveTo(x+w*.82,y+h,x,y+h);g.quadraticCurveTo(x-w*.82,y+h,x-w*1.02,y+h*.24);g.quadraticCurveTo(x-w*1.1,y-w*.04,x-w*.86,y-w*.04);g.closePath()};P();g.fillStyle='#a93c3c';g.fill();g.save();P();g.clip();g.beginPath();g.ellipse(x,y+h,w*.66,w*.7*q+2,0,0,7);g.fillStyle='#ff9a94';g.fill();g.restore()}
@@ -43,4 +43,6 @@ paws=function(o,c){if(c[0]==='r'&&c.endsWith(',0)'))return;if(REC)REC.p=1;for(co
  for(const k of[-1,1]){const P=()=>{g.beginPath();if(up){g.moveTo(k*36,-78);g.bezierCurveTo(k*52,-80,k*63,-92,k*62,-116+u*k)}else{g.moveTo(k*36,-80);g.bezierCurveTo(k*50,-74,k*55,-58,k*40,-44)}};g.lineCap=g.lineJoin='round';P();g.strokeStyle=d;g.lineWidth=23;g.stroke();P();g.strokeStyle=c;g.lineWidth=20.5;g.stroke();g.save();g.translate(-1.6,-1.8);P();g.strokeStyle='rgba(255,250,240,.16)';g.lineWidth=11;g.stroke();g.restore()}sfB='line'};
 /* 畫得太慢（平均一格超過 27 毫秒）就把解析度降一點；快的機器不受影響 */
 let sfQ=0,sfN=0,sfS=0,sfP=0;
+/* 進度卡一定用完整的解析度，QR code 才夠清楚 */
+{const e0=enter;enter=function(s,a){const c=scene==='card';e0(s,a);if(window.sfLow&&c!==(s==='card'))size()}}
 function sfPace(ms){const d=ms-sfP;sfP=ms;if(sfQ)return;if(d>250||d<=0||document.hidden||tr){sfN=sfS=0;return}sfN++;sfS+=d;if(sfN>=150){const a=sfS/sfN;sfN=sfS=0;if(a>27&&(devicePixelRatio||1)>1.5){sfQ=1;window.sfLow=1;size()}}}

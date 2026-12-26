@@ -113,6 +113,8 @@ function clinicRoom(G){const{s,fy}=G;g.fillStyle=lg(0,fy,'#cdeee6','#ecfaf0');g.
   at(-86,-92,1,()=>{rr(-26,-56,52,56,10,'#ffb3c8');st(INK,3);at(0,-28,1,()=>heart(14,'#fff'))});at(-14,-92,1,()=>{el(0,-26,24,26,'#c98d55');st(INK,3);el(-18,-50,9,9,'#c98d55');st(INK,2.6);el(18,-50,9,9,'#c98d55');st(INK,2.6);el(0,-20,11,9,'#f3d3a8');el(-9,-32,3,3.6,INK);el(9,-32,3,3.6,INK);el(0,-24,3.6,2.8,INK)});at(66,-92,1,()=>{rr(-34,-36,68,36,7,'#fffaf0');st(INK,3);rr(-10,-26,20,6,2,'#f0506a');rr(-3,-33,6,20,2,'#f0506a')})});
  at(port?W*.145:W*.365,port?H*.445:H*.29,s*(port?.62:.86),()=>{rr(-46,-92,92,140,10,'#fffdf6');st(INK,3.2);rr(-20,-104,40,16,7,'#ffd45e');st(INK,2.8);at(0,-56,1,()=>heart(20,'#f0607a'));for(const x of[-20,20])at(x,-14,1,()=>star(13,'#ffb13d'));for(const x of[-26,0,26])el(x,16,7.5,7.5,'#5a9be8');for(const x of[-30,-15,0,15,30])rr(x-4,32,8,8,2,'#74c47a')})}
 /* 等候室的窗戶：下一位在裡面排隊 */
+/* 愛心進度：白色厚邊，裡面的粉紅慢慢滿上來 */
+const heartMt=p=>{g.save();g.translate(2,5);heart(41,'rgba(90,50,60,.20)');g.restore();heart(41,'#fffdfb');heart(33,'#f9d3da');g.save();g.beginPath();g.rect(-60,31-55*p,120,90);g.clip();heart(33,'#ff5f86');g.restore();heart(33,0);g.strokeStyle='rgba(206,84,114,.5)';g.lineWidth=2;g.stroke();el(-13,-13,7.5,5,'rgba(255,255,255,.8)',-.6)};
 function waitWin(G,q){const{s,qx,qy,qw,qh}=G,k=min(qh/215,qw/(port?430:300));rr(qx-9*s,qy-9*s,qw+18*s,qh+18*s,26*s,'#e0a070');st(INK,3.4);g.save();rr(qx,qy,qw,qh,18*s);g.clip();g.fillStyle=lg(qy,qy+qh,'#fff0cf','#ffd9b0');g.fillRect(qx,qy,qw,qh);for(let i=0;i<8;i++)at(qx+qw*(i+.5)/8,qy+qh*.2+(i%2)*qh*.1,k,()=>heart(9,'rgba(255,150,160,.35)'));rr(qx-5,qy+qh*.9,qw+10,qh*.2,2,'#d9925f');{const n=q.length,z=min(k*.8,qw/(max(n,2)*(n>3?112:128)));q.forEach((c,i)=>animal(c.k,qx+qw*(i+.5)/n,qy+qh*.94,z,{hop:i?.12:.45,...(c.ow?{ow:c.ow,ask:0}:{})}))}g.restore();rr(qx,qy,qw,qh,18*s);st(INK,3);rr(qx-16*s,qy+qh+2*s,qw+32*s,15*s,6*s,'#c98455');st(INK,3)}
 function examBed(x,y,s,h){at(x,y,s,()=>{g.fillStyle='rgba(120,60,30,.2)';el(0,h+4,150,13);g.fill();for(const k of[-1,1]){rr(k*98-13,14,26,h-14,5,'#fffaf0');st(INK,3.2)}rr(-86,30,172,h-52,10,'#ffd3dd');st(INK,3.2);at(0,30+(h-52)/2,1,()=>{const z=min(1,(h-60)/46);if(z>.2)heart(17*z,'#fff')});rr(-126,-8,252,34,16,'#7fcabb');st(INK,3.6);rr(-112,-12,224,17,8,'#fffdf8');st(INK,2.8)})}
 
@@ -176,7 +178,7 @@ SCN.clinic={song:'lou',
   if(w.st!=='end'&&w.st!=='mv2')animal(c.k,P[0]+no,P[1],P[2],{...O,hop:w.st==='out'?1:0});
   if(R.front&&inBed)R.front(ax,ay,as,bh,w);if(m.doll!==undefined&&['doll','plush','shot'].includes(key))dollDraw(w,G);if(act&&Q.fg)Q.fg(w,G,c);
   /* 全部看完：大家貼著貼布、綁著繃帶一起出來說謝謝 */
-  if(w.st==='end'){const a=w.q.slice(0,5),n=a.length,x0=port?.4:.39,x1=port?.9:.93;a.forEach((q,i)=>{const e=back(cl((w.s-i*.16)*2)),x=W*(n>1?mix(x0,x1,i/(n-1)):.6),y=H*(port?.955:.95)-(i%2)*26*s,z=zs*(port?.7:.7);if(e>0)animal(q.k,x,y+(1-e)*160*s,z,{happy:1,hop:.9,...(q.ow?{ow:q.ow}:{}),mk:q.mk||{}})})}
+  if(w.st==='end'){const a=w.q.slice(0,5),n=a.length,x0=port?.4:.39,x1=port?.86:.885;a.forEach((q,i)=>{const e=back(cl((w.s-i*.16)*2)),x=W*(n>1?mix(x0,x1,i/(n-1)):.6),y=H*(port?.955:.95)-(i%2)*26*s,z=zs*(port?.7:.7);if(e>0)animal(q.k,x,y+(1-e)*160*s,z,{happy:1,hop:.9,...(q.ow?{ow:q.ow}:{}),mk:q.mk||{}})})}
   if(w.st==='do'&&(key==='find')){const q=SCN.clinic.aim(),z=1+.12*sin(T*6);el(q[0],q[1],34*as*z,34*as*z,0);st('rgba(255,90,100,'+(.55+.35*sin(T*6))+')',5*as)}
   /* 聽到的心跳 */
   if(key==='heart'&&w.st==='do'&&w.pg>.02||key==='heart'&&w.st==='ok'){const b=Math.exp(-(T-(w.bt||0))*5.5)+.7*Math.exp(-abs(T-(w.bt||0)-.2)*14);at(ax+chestOf(c.k)[0]*as,ay+(chestOf(c.k)[1]+2)*as,as*(1.42+.36*b),()=>{heart(30,'rgba(255,95,134,.9)');st('#fff',2.6)});for(let i=0;i<2;i++){const z=((T-(w.bt||0))*1.1+i*.3)%1;el(ax+chestOf(c.k)[0]*as,ay+chestOf(c.k)[1]*as,(40+z*46)*as,(38+z*42)*as,0);st('rgba(255,120,150,'+.5*(1-z)+')',4*as)}}
@@ -195,4 +197,4 @@ SCN.clinic={song:'lou',
   if(w.fl&&T-w.fl<.4){g.fillStyle='rgba(255,255,255,'+(1-(T-w.fl)/.4)*.8+')';g.fillRect(0,0,W,H)}
   if(key==='ice'&&busy&&rnd()<.35)ps.push({x:tx+(rnd()-.5)*70*as,y:ty-10*as,vx:(rnd()-.5)*50,vy:-30-rnd()*40,g:30,l:1.2,m:1.2,s:7+rnd()*5,c:'#eafaff',k:'snow',r:rnd()*7});
   /* 進度：動物旁邊的愛心慢慢填滿。旁邊有大機器的（nh）看機器就知道 */
-  if(w.st==='do'&&!Q.pick&&!Q.one&&!Q.nh&&key!=='find'){const x=ax+(port?117:132)*as,y=ay-(key==='xray'?186:port?96:78)*as;at(x,y,as*.78*back(cl(w.s*2)),()=>{heart(34,'rgba(255,255,255,.85)');g.save();g.beginPath();g.rect(-60,36-74*w.pg,120,90);g.clip();heart(34,'#ff5f86');g.restore();heart(34,0);st(INK,3.4)})}}};
+  if(w.st==='do'&&!Q.pick&&!Q.one&&!Q.nh&&key!=='find'){const x=ax+(port?117:132)*as,y=ay-(key==='xray'?186:port?96:78)*as;at(x,y,as*.78*back(cl(w.s*2)),()=>{heartMt(w.pg)})}}};

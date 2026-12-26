@@ -3,11 +3,15 @@
 ## 曲子、歌詞、音效
 
 〈小羽的冰淇淋車〉的旋律、歌詞、編曲和所有短音效都是為這個遊戲新寫的，沒有改編任何現成的歌。
+
+路上、做冰品、地圖、遊樂園的十一首（`s_*.mp3`）是傳統英文兒歌，旋律都已是公眾領域，編曲是新寫的：
+Skip to My Lou、Row Row Row Your Boat、This Old Man、Old MacDonald、Mary Had a Little Lamb、Twinkle Twinkle Little Star、
+Frère Jacques、Pop! Goes the Weasel、London Bridge、Lavender's Blue、Hot Cross Buns。
 比對過的曲子列在 `known.py`（遊戲現有的 11 首，加上 110 首兒歌、民謠、冰淇淋車與台灣街頭常聽到的旋律）。
 
 ## 樂器取樣：Fluid (R3) General MIDI SoundFont
 
-聲音是用 `FluidR3_GM.sf2` 的真實樂器取樣算出來的。音色庫本身沒有放進這個 repo，`fetch.sh` 會去下載。
+主題曲、短音效、心情音樂全部，以及十一首兒歌的大部分樂器，是用 `FluidR3_GM.sf2` 的真實樂器取樣算出來的。音色庫本身沒有放進這個 repo，`fetch.sh` 會去下載。
 
 - 作者：Frank Wen，Copyright (c) 2000-2002, 2008
 - 授權：**MIT**。作者原文：「I hereby release Fluid under the MIT license, as described in COPYING.」
@@ -42,3 +46,17 @@ MIT 授權全文：
 > WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
 > COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 > OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+## 錄音樂器與自然聲音：CC0（公眾領域）
+
+十一首兒歌裡的 strumstick、口琴、鐵琴（vibraphone）、手搖鐘、中音直笛、小管風琴、民謠豎琴、拇指琴、木魚、木鼓，
+以及所有觸控音效（`x_*.mp3`）的鈴、泡泡、風鈴串、刮瓜、沙鈴、海浪鼓、木箱鼓，來自下面三個 CC0 1.0 的錄音集。
+CC0 等於放棄著作權：可以放在公開網站、可以修改，**不需要標示作者**。用到的每一個檔案和指紋都列在 `cc0.txt`。
+
+| 來源 | 授權依據 | 固定的版本 |
+|---|---|---|
+| VCSL（Versilian Community Sample Library，Versilian Studios） | repo 的 `LICENSE` 是 CC0 1.0 全文，README 也寫明 <https://github.com/sgossner/VCSL> | `c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e` |
+| VSCO 2 Community Edition（Sam Gossner、Simon Dalzell 錄音）：泡泡的聲音 | repo 的 `LICENSE` 是 CC0 1.0 全文 <https://github.com/sgossner/VSCO-2-CE> | `440300901dfe9275fd84e0b7763af1f8443ae62e` |
+| Sonic Pi 內附取樣，只用一個 `elec_pop`（原始錄音 freesound.org/people/looppool/sounds/13134） | `etc/samples/README.md` 寫明全部是 CC0 1.0 <https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples> | `68a38d07b8bd7e261e05649228f365635641b55c` |
+
+想道謝的話可以加一行（不是必須）：「部分錄音：VCSL、VSCO 2 CE（Versilian Studios，CC0）」。

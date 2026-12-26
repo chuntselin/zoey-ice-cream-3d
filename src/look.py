@@ -10,6 +10,7 @@ SET="(()=>{localStorage.removeItem('zoeyq.save');SV.cur=null;tr=null;speakQ=[];d
 im=[];er=[]
 with sync_playwright() as p:
     b=p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"]);g=b.new_page(viewport=dict(width=w,height=h));g.on('pageerror',lambda e:er.append(str(e)[:300]));g.goto(f'http://localhost:{PORT}/_look.html');g.wait_for_function("window.__ev&&window.__ev('!!GI&&!!DI')",timeout=90000);g.mouse.click(3,h-3);ev=lambda q:g.evaluate("q=>window.__ev(q)",q)
+    if os.environ.get('JS0'):ev(os.environ['JS0'])
     for n in W:
         a=n.split(':');sc=a[0];lv=int(a[1]) if len(a)>1 and a[1] else None;t=float(a[2]) if len(a)>2 and a[2] else 1.6;gown=a[3] if len(a)>3 and a[3] else '';js=a[4] if len(a)>4 else ''
         ev(SET%(100 if lv is None else lv+1,'{...setsOf(%s)[%s]}'%tuple(gown.split('.')) if gown else 'null'));ev("enter('%s'%s)"%(sc,'' if lv is None else ','+str(lv)));g.wait_for_timeout(300)

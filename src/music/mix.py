@@ -179,7 +179,7 @@ def limit(x, ceil_db, loop, look=.004, rel=.12):
 
 
 # ---------- 一首曲子 ----------
-VARY = ("vib", "scoop", "fall", "dyn", "drift", "rel", "cents", "width")   # 不影響響度與起音校正的選項
+VARY = ("vib", "scoop", "fall", "dyn", "drift", "rel", "cents", "width", "air")   # 不影響響度與起音校正的選項
 
 
 class Song:
@@ -191,7 +191,7 @@ class Song:
         self.rg = np.random.default_rng(seed)
         self.tr, self.ev, self.log = {}, [], []
         pts = [(0, bpm)] if np.isscalar(bpm) else bpm
-        self.b = np.arange(0, beats * 96 + 96 * 8 + 1) / 96
+        self.b = np.arange(0, beats * 96 + 96 * 24 + 1) / 96
         q = 60 / np.interp(self.b, [p[0] for p in pts], [p[1] for p in pts])
         self.t = np.concatenate([[0], np.cumsum((q[1:] + q[:-1]) / 2 / 96)])
         self.n = int(round(self.sec0(beats) * SR))
@@ -228,13 +228,15 @@ class Song:
         self.log.append((name, key, a + self.pre, d, vel, beat, dur))
         self.ev.append((name, float(key), p if self.loop else max(p, 0), d + r, v, db + g + T["db"], o))
 
-    def damp(self, ringing, quiet=(), keep=.04, rel=.2):
-        """會餘音繚繞的樂器：下一個相差半音的音一響，就把它按住（跟真人彈豎琴、鐵琴一樣），不會糊在一起。"""
+    def damp(self, ringing, quiet=(), keep=.04, rel=.2, wrap=False):
+        """會餘音繚繞的樂器：下一個相差半音的音一響，就把它按住（跟真人彈豎琴、鐵琴一樣），不會糊在一起。
+        wrap：循環的曲子連下一遍的開頭也一起看。"""
         L = [(i, l[0], l[1], l[2], l[2] + l[3]) for i, l in enumerate(self.log) if l[0] not in quiet]
+        N = L + ([(i, nm, k, a + self.n / SR, e) for i, nm, k, a, e in L if a < 4] if wrap else [])
         for i, nm, k, a, e in L:
             if nm not in ringing:
                 continue
-            t = [q[3] for q in L if q[3] > a + .03 and q[3] < e and abs(q[2] - k) % 12 in (1, 11)]
+            t = [q[3] for q in N if q[3] > a + .03 and q[3] < e and abs(q[2] - k) % 12 in (1, 11)]
             if t:
                 d = max(min(t) + keep - a, .08)
                 x, l = self.ev[i], self.log[i]

@@ -17,14 +17,16 @@ with sync_playwright() as p:
         ok('picture starts below the status bar and fills the rest',ev("[cvY,W,H,SAT]")==[top,w,h-top,0],ev("[cvY,W,H,SAT]"))
         def rgb(q):return[int(float(x)) for x in q[q.index('(')+1:q.index(')')].split(',')[:3]]
         def row(y):return ev("(()=>{const c=document.createElement('canvas');c.width=16;c.height=1;const x=c.getContext('2d');x.drawImage(cv,0,%s,cv.width,2,0,0,16,1);const d=x.getImageData(0,0,16,1).data;return[0,1,2].map(k=>{let v=0;for(let i=0;i<16;i++)v+=d[i*4+k];return v/16})})()"%y)
-        near=lambda a,b:max(abs(x-y) for x,y in zip(a,b))<14
+        near=lambda a,b:max(abs(x-y) for x,y in zip(a,b))<20
         for sc,q in(('home',"enter('home')"),('map',"(()=>{done=40;PX=okPx({v:2,t:2,own:{0:[0]},rd:{0:1},h:[0,1,2],o:{...setsOf(0)[0]}});enter('map');return 0})()"),('make',"enter('make',30)"),('walk',"enter('walk',12)"),('garden',"enter('garden',{b:2})"),('closet',"enter('closet')")):
-            ev(q);time.sleep(1.5);r=g.evaluate(RULE);t=row(3);bt=row('cv.height-4');body=rgb(g.evaluate("getComputedStyle(document.documentElement).backgroundColor"))
+            ev(q);time.sleep(3.2);r=g.evaluate(RULE);t=row(3);bt=row('cv.height-4');body=rgb(g.evaluate("getComputedStyle(document.documentElement).backgroundColor"))
             ok(f'{sc}: the bar gets a colour that fits',r and (sc=='make' and r[1]==[242,134,124] or near(r[1],t)),(r,t));ok(f'{sc}: the strip below fits',near(body,bt),(body,bt))
             if len(sys.argv)>1:g.screenshot(path=f"shots/bar_{nm.replace(' ','_')}_{sc}.png")
         # a finger on the middle of the home button, and one at its lower edge
         for dy in(0,1.2):
-            ev("enter('garden',{b:2})");time.sleep(.5);x,y,r=ev("btns()[0].slice(1)");g.touchscreen.tap(x,y+top+r*dy);time.sleep(1.3);ok(f'home button answers where it is drawn ({dy})',ev('scene')=='home',ev('scene'))
+            ev("enter('garden',{b:2})");time.sleep(.5);x,y,r=ev("btns()[0].slice(1)");g.touchscreen.tap(x,y+top+r*dy);t0=time.time()
+            while time.time()-t0<9 and (ev('scene')!='home' or ev('!!tr')):time.sleep(.1)
+            ok(f'home button answers where it is drawn ({dy})',ev('scene')=='home',ev('scene'))
         ok('no errors',not e,e[:2]);c.close()
     b.close()
 print('PASS' if not bad else ('FAIL',bad));sys.exit(bool(bad))

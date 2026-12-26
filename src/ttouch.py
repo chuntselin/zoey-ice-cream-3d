@@ -23,8 +23,11 @@ with sync_playwright() as p:
         # palm first, finger drags, stops, second touch, finger goes on
         dn(1,w*.3,h*.5);mv(1,w*.4,h*.5);time.sleep(.6);dn(3,w*.8,h*.8);time.sleep(.1);upp(3);mv(1,w*.6,h*.5);ok('the finger takes over again',ev("ptr.down&&Math.abs(ptr.x-%f)<3"%(w*.6)),ev("[ptr.down,ptr.x]"));upp(1);upp(2);time.sleep(.1);ok('nothing stays pressed',not ev("ptr.down") and ev("PT.size")==0)
         # home button: slightly beside it, and sliding off while pressing
-        ev("enter('garden',{b:2})");time.sleep(.5);x,y,r=ev("btns()[0].slice(1)");dn(1,x+r*1.3,y+r*.3);time.sleep(.06);upp(1);time.sleep(1.4);ok('home from the edge of the button',ev("scene")=='home',ev("scene"))
-        ev("enter('garden',{b:2})");time.sleep(.5);dn(1,x,y);mv(1,x+r*1.6,y+r*.6,4);upp(1);time.sleep(1.4);ok('home when the finger slides off',ev("scene")=='home',ev("scene"))
+        def till(q,t=9):
+            t0=time.time()
+            while time.time()-t0<t and not ev(q):time.sleep(.1)
+        ev("enter('garden',{b:2})");time.sleep(.5);x,y,r=ev("btns()[0].slice(1)");dn(1,x+r*1.3,y+r*.3);time.sleep(.06);upp(1);till("scene=='home'&&!tr");ok('home from the edge of the button',ev("scene")=='home',ev("scene"))
+        ev("enter('garden',{b:2})");time.sleep(.5);dn(1,x,y);mv(1,x+r*1.6,y+r*.6,4);upp(1);till("scene=='home'&&!tr");ok('home when the finger slides off',ev("scene")=='home',ev("scene"))
         # garden: arrow, strip tap, strip swipe
         ev("enter('garden',{b:2})");time.sleep(.6);x,y,r=ev("SCN.garden.arrow(1)");dn(1,x-r*1.1,y+r*.6);time.sleep(.05);upp(1);time.sleep(.2);ok('garden arrow',ev("D.b")==3,ev("D.b"))
         time.sleep(.6);q=ev("W/stN()");X=ev("(5-ST.x+.5)*W/stN()");

@@ -8,7 +8,12 @@ with sync_playwright() as p:
         for i,(s,a) in enumerate(S):
             G(f"enter('{s}',{a})");time.sleep(.7)
             if n=='L':g.screenshot(path=f"shots/h{i}.png");files.append(f"shots/h{i}.png")
-            x,y=[b for b in G('btns()') if b[0]=='home'][0][1:3];g.mouse.click(x,y);time.sleep(1.4)
+            t=time.time();B=[]
+            while not B and time.time()-t<12:B=[b for b in G('btns()') if b[0]=='home'];B or time.sleep(.2)
+            if not B:bad.append((s,a,'no button'));continue
+            x,y=B[0][1:3];g.mouse.click(x,y);t=time.time()
+            while G("s.scene")!='home' and time.time()-t<12:time.sleep(.2)      # the curtain waits for the pictures
             if G("s.scene")!='home':bad.append((s,a,G("s.scene")))
+            time.sleep(1)
         print(n,'home button failed in:',bad)
     print(e[:2]);open('files.txt','w').write(' '.join(files))

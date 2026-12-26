@@ -20,6 +20,13 @@ python3 core.py && python3 build.py   # 改完程式後建置，產生 game/inde
 
 | 檔案 | 內容 |
 |---|---|
+| `world.js` | 3D 布景和大玩具：圖的載入與回收（`picOn`、`stageOn`）、畫法（`pic3(名字, x, y, 一公尺幾點)`）、每個場景先載哪些圖（`needOf`）、首頁 |
+| `rooms.js`、`land.js` | 診所、城堡、更衣室的房間；地圖的陸地、浮島、遊樂園、示範的手指 |
+| `kitchen3.js`、`clinic3.js`、`road3.js`、`gather3.js` | 廚房、看診工具、路上小事件、採食材的 3D 圖。每一段都先看圖載好沒，沒有就用原本畫的，所以原本的畫法不能刪 |
+| `relief.js` | 會變形、沒辦法先算圖的東西（做到一半的冰、其他島的機器）：每一格用剪影補亮補暗 |
+| `puff.js`、`toy.js`、`bake.py` | 一百隻動物的光圖：動物還是程式畫的，亮暗和反光用 `bake.py` 先算好（改了動物的樣子要重跑 `python3 bake.py 名字`） |
+| `pics/`、`font/` | 算好的圖和尺寸表 `pics.json`；圓體字（Huninn，SIL OFL），多了新字要重跑 `font/mkfont.py` |
+| `art3d/sets/` | 算出 `pics/` 的 Blender 程式：`scenes3d.py more1-3.py` 是 87 個場景，`dio_*.py` 是玩具、房間、工具；`picweb.py` 轉成 webp |
 | `soft.js` | 霧面公仔的畫法：換掉 `el rr pa st ln blob eye mouth paws`，所有動物、冰品、機器、風景一起變，不用算圖。黑框自動改成同色系的淡線 |
 | `puppet.js` | 小羽、爸爸、媽媽：頭、辮子、身體、手、腳是分開的圖，動作由程式轉；眼睛和嘴巴由程式畫 |
 | `art3d/zoey.py`、`toy.py` | 用 Blender 算那些圖，產生 `game/zoey.js`（要 `pip install bpy cairocffi scikit-image`）。`zoey.py gown` 只重算一組 |
@@ -34,6 +41,25 @@ python3 core.py && python3 build.py   # 改完程式後建置，產生 game/inde
 | `rounds.js` | 三輪玩法：跟著做、自己選（圖卡、三選一）、招待大家（分冰、數一二三）；輪數看 `PX.rd` |
 | `road.js` | 路上的八種小事件：`ROAD[事件]`，輪流規則在 `roadOf()` |
 | `gather.js` | 先採食材再做冰：`GATH[關]`、`GA[種類]`。這三個檔用 `tplay2.py LP all` 測，`tplay2.py LP sheet` 出圖 |
+
+## 換一張 3D 圖
+
+在 `src/art3d/sets/` 執行（要 `pip install bpy`）。單位是公尺，遊戲裡 1 公尺畫成 100 點；原點就是遊戲裡那個東西的原點。圖先算到 `/tmp`，不要放進 repo。
+
+```bash
+python3 dio.py jugt,fr_berry /tmp/o .6 8     # 先看小張的
+python3 tsheet.py /tmp/o /tmp/s.jpg 6 200 jugt,fr_berry   # 排成一張來看
+python3 dio.py jugt,fr_berry /tmp/o 1.4 22   # 正式：倍率、取樣數，照 dlist.txt 寫的
+python3 run.py bamboo /tmp/o 1.05 10         # 場景（中景、遠景各一張）
+python3 picweb.py /tmp/o ../../pics          # 轉成 webp，尺寸寫進 pics.json，再 build.py
+```
+
+- 夜市和它的遠景是用 `strip.py` 算的：`python3 strip.py market /tmp/o/market_mid.png 1.05 24`、`python3 strip.py far:market /tmp/o/market_far.png 1.05 24`
+- `dlist.txt` 是每個玩具正式的倍率和取樣數，`order.txt` 是全部場景。倍率 1 是一公尺 200 點，iPad mini 上大約要 1.2；畫得比較大的東西要再高
+- 要染色的東西（果汁壺、冰球、醬料瓶）算成灰白色，遊戲裡用 `tintP` 照口味上色
+- 兩個面疊在同一個位置會算成黑色一塊，錯開一點點就好。換完圖要看有沒有黑塊
+- 影子碰到圖的邊緣時，`picweb.py` 會自己淡出
+- iPad 的螢幕很細，場景會放大 1.7 倍來畫。`picweb.py` 用 `sharp.py` 把中景放大 1.5 倍、房間和看診工具照 `UP` 名單放大，邊緣比較利，一張約半分鐘，比重新算大張的快很多。要先 `pip install ncnn`，再把 `realesrgan-ncnn-py` 這個套件裡的 `realesr-animevideov3-x2.param`、`.bin` 放在旁邊（BSD-3，不放進 repo）；沒有的話就照原本的大小存
 
 ## 上線
 
@@ -63,7 +89,7 @@ GitHub Pages 讀的是 `gh-pages` 分支，內容等於 `docs/`，只由 `releas
 
 ## 測試
 
-看畫面用 `look.py out.jpg L home,walk:0,make:3:2`（`場景:關卡:秒數:衣服`）、`lookan.py` 全部動物、`lookdish.py` 全部冰品、`lookcl.py` 看診每一步。`tcost.py` 跟第一版比每一格要畫多久。`tband.py` 音樂、`tside.py` 新舊兩版互不影響、`tclin2.py` 看診、`tplay2.py` 三輪與路上的事。
+看畫面用 `look.py out.jpg L home,walk:0,make:3:2`（`場景:關卡:秒數:衣服`）、`lookan.py` 全部動物、`lookdish.py` 全部冰品、`lookcl.py` 看診每一步。`tband.py` 音樂、`tside.py` 新舊兩版互不影響、`tcost.py` 看每一格要畫多久、`tclin2.py` 看診、`tplay2.py` 三輪與路上的事。
 
 `saves.py` 舊存檔、`tcode.py` 進度代碼與舊截圖、`tcard.py` 進度卡讀回流程、`ut.py 0 100 L` 逐關、`tslow.py L 0 100` 小孩按很久又會晃的手指逐關（機器太忙時 `ut.py` 會誤判卡住，單獨重跑那幾關再看）、`tall20.py L 0 20` 每座島完整流程、`tmonk3.py L 7 1 6` 亂點、`tweb.py` 離線與更新、`thome.py` 回首頁鈕、`tbar.py` iPad 狀態列會不會蓋到畫面、`trx.py 0` 動物受傷時的動作、`tclip.py` 圖有沒有被切邊、`ttouch.py` 小孩的手（手掌、滑開、按鈕大小）和出錯自動復原。`L` 是橫向，`P` 是直向。
 

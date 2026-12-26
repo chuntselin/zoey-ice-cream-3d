@@ -8,7 +8,7 @@ with sync_playwright() as p:
     for nm,w,h in(('L',1133,744),('P',744,1133),('T',390,844)):
         def page(**k):
             c=b.new_context(viewport=dict(width=w,height=h),has_touch=True,device_scale_factor=2);g=c.new_page();e=[];g.on('pageerror',lambda x:e.append(str(x)[:200]));g.goto(BASE+k.get('u',''));g.wait_for_function("window.__ev&&window.__ev('!!GI&&!!DI')",timeout=60000);return c,g,e,(lambda q:g.evaluate("q=>window.__ev(q)",q))
-        c,g,e,ev=page();ev(f"(()=>{{{Q};save();enter('home');return 0}})()");time.sleep(.8);g.screenshot(path=f'shots/home_{nm}.png');want=ev(ST);code=ev("codeEnc()");full=ev("fullEnc()");x,y=ev("btns()[0].slice(1,3)");g.touchscreen.tap(x,y);time.sleep(2.4);s=ev("scene");g.screenshot(path=f'shots/page_{nm}.png');ck=ev("document.cookie")
+        c,g,e,ev=page();ev(f"(()=>{{{Q};save();enter('home');return 0}})()");time.sleep(.8);g.screenshot(path=f'shots/home_{nm}.png');want=ev(ST);code=ev("codeEnc()");full=ev("fullEnc()");x,y=ev("btns()[0].slice(1,3)");g.touchscreen.tap(x,y);g.wait_for_function("window.__ev(\"scene=='card'&&!tr\")",timeout=30000);time.sleep(.8);s=ev("scene");g.screenshot(path=f'shots/page_{nm}.png');ck=ev("document.cookie")
         ok=s=='card' and ck=='zoeyq='+code+'.'+full;print(nm,'card opens from home, cookie holds the code','ok' if ok else ('NO',s,ck));ok or bad.append(nm+' open')
         # every other place is gone, only the cookie is left
         cs=c.cookies();c.close()
@@ -17,8 +17,8 @@ with sync_playwright() as p:
             elif how=='cookie':
                 c=b.new_context(viewport=dict(width=w,height=h));c.add_cookies(cs);g=c.new_page();e=[];g.goto(BASE);g.wait_for_function("window.__ev&&window.__ev('!!GI&&!!DI')",timeout=60000);ev=lambda q:g.evaluate("q=>window.__ev(q)",q)
             else:
-                c,g,e,ev=page();ev("(()=>{done=2;PX=okPx({v:2,t:2,own:{9:[1]},h:[0,1]});save();enter('card');return 0})()");time.sleep(1);x,y=ev("SCN.card.bt().slice(0,2)")
-                g.mouse.move(x,y);g.mouse.down();time.sleep(.3);g.mouse.up();time.sleep(.2);early=g.locator('#rp').count();g.mouse.move(x,y);g.mouse.down();time.sleep(1.5);g.mouse.up();time.sleep(.3);g.screenshot(path=f'shots/ask_{nm}.png')
+                c,g,e,ev=page();ev("(()=>{done=2;PX=okPx({v:2,t:2,own:{9:[1]},h:[0,1]});save();enter('card');return 0})()");g.wait_for_function("window.__ev(\"scene=='card'&&!tr&&T>1\")",timeout=30000);time.sleep(1);x,y=ev("SCN.card.bt().slice(0,2)")
+                g.mouse.move(x,y);g.mouse.down();time.sleep(.3);g.mouse.up();time.sleep(.2);early=g.locator('#rp').count();g.mouse.move(x,y);g.mouse.down();time.sleep(3.2);g.mouse.up();time.sleep(.3);g.screenshot(path=f'shots/ask_{nm}.png')
                 if early or not g.locator('#rp').count():bad.append(nm+' hold');print('hold button NO',early)
                 if how=='screenshot':g.set_input_files('#rp input[type=file]',f'shots/home_{nm}.png');time.sleep(1.2);print('   wrong picture:',g.inner_text('#rp .m'));g.set_input_files('#rp input[type=file]',f'shots/page_{nm}.png')
                 else:g.fill('#rp .t',code[:9]+'X'+code[10:]);print('   wrong code:',g.inner_text('#rp .m'),'| button off',g.is_disabled('#rp .y'));g.fill('#rp .t',ev(f"codeTxt('{code}')").lower())

@@ -1,4 +1,6 @@
-"""品質檢查（聽不到，就用量的）：python3 check.py [mp3 資料夾] [只跑哪幾項，例如 1 3]
+"""品質檢查（聽不到，就用量的）：python3 check.py [mp3 資料夾] [只跑哪幾項，例如 1 3] [songs]
+
+加 songs 只查十一首兒歌和觸控音效（s_*、x_*），不重查主題曲那一批。
 
 1 音準：主旋律每個音用 YIN 追出實際音高，跟樂譜比；其他樂器用到的每個音也逐一檢查有沒有拿錯取樣
 2 循環：真的從頭連播，第二遍要跟交付的母帶檔一模一樣；再看 wav、mp3 接起來波形有沒有跳
@@ -18,11 +20,14 @@ import jingle
 import known
 import mood
 import score
+import songs
 import theme
-from mix import OUT, SR, eq, lufs, room, true_peak, wet
+import touch
+from mix import OUT, SR, eq, loud, lufs, room, true_peak, wet
 from voice import note, opts
 
 BAD = []
+ONLY = False
 
 
 def ok(c, msg):
@@ -65,7 +70,7 @@ def loudest(x):
     return (i + .5 * (a - c) / (a - 2 * b + c)) * SR / (1 << 19)
 
 
-SOLO = ("rec", "flute", "whis", "oca", "clar")     # 一次只有一個音，直接追整條分軌；其他會疊音的改成一個音一個音追
+SOLO = ("rec", "flute", "whis", "oca", "clar", "altr", "harmo", "bsn", "enh", "org")     # 一次只有一個音，直接追整條分軌；其他會疊音的改成一個音一個音追
 
 
 def pitch_lead(name, s, tracks):
@@ -74,7 +79,7 @@ def pitch_lead(name, s, tracks):
         T = s.tr[tr]
         x = s.stem(tr).mean(1) if tr in SOLO else None
         if x is not None and s.loop:
-            x = np.concatenate([x, x[:SR]])
+            x = np.concatenate([x, x])
         for e, l in zip(s.ev, s.log):
             if l[0] != tr:
                 continue
@@ -85,7 +90,7 @@ def pitch_lead(name, s, tracks):
                 a = 0
             else:
                 y = x
-            if tr in ("box", "cel"):
+            if tr in ("box", "cel", "vib", "chi", "kal", "mar"):
                 f = loudest(y[int(.02 * SR):int(max(d, .25) * SR)]) / hz(l[1])
                 v = [1200 * np.log2(f / max(round(f), 1))]
             else:
@@ -94,7 +99,8 @@ def pitch_lead(name, s, tracks):
                 for c in (.38, .52, .66):
                     i = int((a + d * c - m / 2) * SR)
                     v.append(1200 * np.log2(yin(y[i:i + int(m * SR)]) / hz(l[1])))
-            E.append((float(np.median(v)), tr, l[1], round(l[5], 2)))
+            c = float(np.median(v))
+            E.append((c, tr, l[1], round(l[5], 2)))
     w = max(E, key=lambda q: abs(q[0]))
     e = np.array([q[0] for q in E])
     print(f"  {name:8} {'+'.join(tracks):16} {len(E):3} 個音  最大偏差 {abs(w[0]):4.1f} 音分（{w[1]} 音 {w[2]:.0f} 第 {w[3]} 拍）  平均 {e.mean():+.1f}  "
@@ -107,7 +113,7 @@ def pitch_all(songs):
     seen, worst = {}, (0, "")
     for s in songs:
         for (nm, k, a, d, v, db, o) in s.ev:
-            if o.get("drum") or nm in ("honA", "honB", "hornA", "hornB"):
+            if o.get("drum") or nm in ("honA", "honB", "hornA", "hornB", "wood", "log") or "fall" in o:
                 continue
             T = s.tr[nm]
             seen[(T["inst"], k, o.get("body", 0))] = o
@@ -131,7 +137,7 @@ def pitch_all(songs):
     print(f"  全部樂器用到 {len(seen)} 種（樂器, 音）：最大偏差 {abs(worst[0]):.1f} 音分（{worst[1]}），沒有拿錯音  " + ok(abs(worst[0]) < 25, "取樣音準"))
 
 
-def seam(name, s, ir, d):
+def seam(name, s, ir, d, post=None):
     """從頭到尾真的連播（不用環狀緩衝），第二遍拿來跟交付的母帶檔比；再看 mp3 接起來有沒有跳。"""
     L = s.n
     out, send = np.zeros((2 * L, 2)), np.zeros((2 * L, 2))
@@ -151,6 +157,8 @@ def seam(name, s, ir, d):
         if s.tr[nm]["rev"] is not None:
             send += y * 10 ** (s.tr[nm]["rev"] / 20)
     b = sosfilt(butter(2, 70, "hp", fs=SR, output="sos"), out + wet(send, ir, False), axis=0)[L:]
+    if post:                                      # 兒歌還有一道「推桿」，連播的結果也要照樣推一次才能比
+        b = sosfilt(butter(2, 70, "hp", fs=SR, output="sos"), np.concatenate([post((out + wet(send, ir, False))[L:])] * 2), axis=0)[L:]
     a = sf.read(OUT / f"{name}.wav")[0]
     g = (a * b).sum() / (b * b).sum()
     r = 10 * np.log10(((a - g * b) ** 2).mean() / (a ** 2).mean() + 1e-20)
@@ -170,13 +178,15 @@ def files(d):
     print(f"  {'檔案':14} 秒     LUFS   真峰值  直流      開頭   >6k/中頻 <150/中頻 2.5-5k/中頻 單聲道")
     for f in sorted(Path(d).glob("*.mp3")):
         n = f.stem
+        if n.startswith("x_") or (ONLY and not n.startswith("s_")):
+            continue
         w = OUT / "chk.wav"
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(f), "-c:a", "pcm_f32le", str(w)], check=True)
         x, sr = sf.read(w)
         w.unlink()
         info = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=sample_rate,channels,bit_rate", "-of", "json", str(f)],
                                          capture_output=True, text=True).stdout)["streams"][0]
-        loop = n in mood.ALL or n.startswith("theme")
+        loop = n in mood.ALL or n.startswith(("theme", "s_"))
         L, tp, m = lufs(x, loop), true_peak(x), x.mean(1)
         pk = np.abs(m).max()
         on = np.flatnonzero(np.abs(m) > pk * 10 ** (-20 / 20))[0] / sr * 1000
@@ -184,12 +194,35 @@ def files(d):
         q = lambda a, b: 10 * np.log10(P[(fr >= a) & (fr < b)].sum() + 1e-12)
         mid = q(300, 3000)
         hi, lo, pr = q(6000, 2e4) - mid, q(20, 150) - mid, q(2500, 5000) - mid
-        want = mood.LOUD.get(n, -18 if loop else -16)
+        want = songs.LUFS if n.startswith("s_") else mood.LOUD.get(n, -18 if loop else -16)
         ref = len(sf.read(OUT / f"{n}.wav")[0])
         g = (abs(L - want) < .5 and tp < -1 and abs(m.mean()) < 1e-3 and (loop or on < 15) and hi < -12 and lo < 0 and abs(len(x) - ref) <= 1
              and info["sample_rate"] == "44100" and info["channels"] == 2)
         print(f"  {n:14} {len(x) / sr:6.3f} {L:6.2f} {tp:6.2f} {m.mean():+.5f} {on:5.1f}ms {hi:8.1f} {lo:8.1f} {pr:9.1f} "
               f"{10 * np.log10((m ** 2).mean() / (x ** 2).mean()):8.2f}  {int(info['bit_rate']) // 1000}k " + ok(g, f"{n} 檔案"))
+
+
+def touches(d):
+    """觸控音效：單聲道、最大音量 −12 dBFS 上下、一開始就有聲音、有音高的要準、同一類的一樣大聲。"""
+    print(f"  {'檔案':12} 秒     樣本數  真峰值  開頭   響度   重心")
+    for n in touch.ALL:
+        f = Path(d) / f"x_{n}.mp3"
+        w = OUT / "chk.wav"
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(f), "-c:a", "pcm_f32le", str(w)], check=True)
+        x, sr = sf.read(w, always_2d=True)
+        w.unlink()
+        m = x[:, 0]
+        tp, on = true_peak(x), np.flatnonzero(np.abs(m) > np.abs(m).max() * .1)[0] / sr * 1000
+        P, fr = np.abs(np.fft.rfft(m, 1 << 18)) ** 2, np.fft.rfftfreq(1 << 18, 1 / sr)
+        c = ""
+        if n in touch.PITCH:                      # 最明顯的那個音是不是要的音（同音名就好，小鈴的泛音可能差八度）
+            k = 69 + 12 * np.log2(fr[int(np.argmax(P))] / 440)
+            c = 100 * ((k - touch.PITCH[n] + 6) % 12 - 6)
+        L = loud(np.stack([m, m], 1) * .7071, .12)
+        g = (x.shape[1] == 1 and sr == 44100 and -18.5 < tp < -11.4 and on < 40 and len(m) == len(sf.read(OUT / f"x_{n}.wav")[0])
+             and (c == "" or abs(c) < 25))
+        print(f"  x_{n:10} {len(m) / sr:5.3f} {len(m):6} {tp:7.2f} {on:5.1f}ms {L:6.1f} {(fr * P).sum() / P.sum():6.0f}Hz"
+              + (f"  音差 {c:+.0f} 音分" if c != "" else "") + "  " + ok(g, f"x_{n}"))
 
 
 def original():
@@ -210,6 +243,14 @@ def original():
 
 def pitch():
     print("一、音準")
+    S = {n: songs.build(n) for n in songs.ALL}
+    for n, t in dict(lou=["altr", "clar"], row=["flute", "clar", "cel"], old=["bsn", "flute"], farm=["harmo", "clar", "flute"], mary=["altr", "enh"],
+                     twinkle=["cel", "flute", "vln", "box"], john=["clar", "flute", "vib", "bsn", "chi"], weasel=["org", "flute", "clar"],
+                     bridge=["mar", "clar", "kal"], lav=["box", "vln", "flute", "clar"], bun=["vib", "clar"]).items():
+        pitch_lead("s_" + n, S[n], t)
+    pitch_all(S.values())
+    if ONLY:
+        return
     th = theme.build()
     pitch_lead("theme", th, ["rec", "clar", "whis"])
     J, M = {n: f().damp(jingle.RING, jingle.QUIET) for n, f in jingle.ALL.items()}, {n: f() for n, f in mood.ALL.items()}
@@ -222,6 +263,10 @@ def pitch():
 
 def seams(d):
     print("二、循環接縫")
+    for n in songs.ALL:
+        seam("s_" + n, songs.build(n), room(**songs.IR), d, songs.ride)
+    if ONLY:
+        return
     seam("theme", theme.build(), room(**theme.IR), d)
     seam("theme_karaoke", theme.strip(theme.build()), room(**theme.IR), d)
     for n in mood.ALL:
@@ -229,6 +274,10 @@ def seams(d):
 
 
 def main(a):
+    global ONLY
+    if "songs" in a:
+        ONLY = True
+        a = [q for q in a if q != "songs"]
     d = next((q for q in a if not q.isdigit()), OUT / "mp3")
     w = [q for q in a if q.isdigit()] or list("1234")
     if "1" in w:
@@ -238,7 +287,8 @@ def main(a):
     if "3" in w:
         print("三、檔案（解開 mp3 之後量）")
         files(d)
-    if "4" in w:
+        touches(d)
+    if "4" in w and not ONLY:
         print("四、原創")
         original()
     print("全部通過" if not BAD else "沒過：" + "；".join(BAD))

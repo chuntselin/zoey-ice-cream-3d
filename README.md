@@ -4,7 +4,7 @@
 
 **玩遊戲：** https://chuntselin.github.io/zoey-ice-cream-3d/
 
-這是第二版：角色、動物、冰品和風景全部換成 Q 版的霧面公仔，另外多了新的診所、三輪不同的玩法、路上的小事件、採食材，還有真樂器的音樂。第一版在 [zoey-ice-cream](https://github.com/chuntselin/zoey-ice-cream)，停在 v113，照常可以玩，兩邊的進度分開存。
+這是第二版：角色、動物、冰品、房間、工具和一百關的風景全部換成立體的 Q 版霧面公仔，另外多了新的診所、三輪不同的玩法、路上的小事件、採食材，還有真樂器的音樂。第一版在 [zoey-ice-cream](https://github.com/chuntselin/zoey-ice-cream)，停在 v113，照常可以玩，兩邊的進度分開存。
 
 ## 在 iPad 全螢幕玩
 
@@ -53,7 +53,9 @@ QR 裡是整份存檔，所以一張截圖就能全部讀回來，不用登入�
 |---|---|
 | `docs/` | 上線的網站，上線時同步到 `gh-pages` |
 | `src/` | 程式、關卡、測試、語音工具 |
-| `src/art3d/` | 用 Blender 算出小羽和爸爸媽媽的程式 |
+| `src/art3d/` | 用 Blender 算出人物、場景、房間和玩具的程式 |
+| `src/pics/` | 算好的圖 |
+| `src/font/` | 圓體字 Huninn（justfont，SIL OFL 1.1），只留遊戲用到的字 |
 | `src/sound/` | 音樂和短曲；`src/music/` 是產生它們的程式 |
 
 開發方式寫在 [CLAUDE.md](CLAUDE.md)。
@@ -62,7 +64,7 @@ QR 裡是整份存檔，所以一張截圖就能全部讀回來，不用登入�
 
 - 中文旁白：[ZipVoice](https://github.com/k2-fsa/ZipVoice)（Apache 2.0），參考音取自聯發科創新基地 [BreezyVoice](https://github.com/mtkresearch/BreezyVoice) 官方範例（Apache 2.0）
 - 英文單字：[Kokoro](https://github.com/hexgrad/kokoro)（Apache 2.0）
-- 字型：jf open 粉圓 Huninn（OFL）
+- 字型：jf open 粉圓 Huninn（OFL）；夜市招牌的字是 Noto Sans CJK TC（OFL），只留用到的字
 - 主題曲、心情音樂、短曲：自己作曲，音色取自 Fluid (R3) SoundFont，© 2000-2002, 2008 Frank Wen（MIT），全文在 [src/sound/LICENSE.md](src/sound/LICENSE.md)
 - 路上和做冰品的背景音樂：公有領域英文兒歌
 

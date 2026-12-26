@@ -12,6 +12,7 @@ import numpy as np
 from numba import njit
 from scipy.signal import lfilter
 
+import real
 from sf2 import Font
 
 SR = 44100
@@ -88,13 +89,17 @@ def _curve(pts, x):
     return np.interp(x, p[:, 0], p[:, 1])
 
 
+def _pcm(lib):
+    return real.load(lib)[0] if lib else font().pcm
+
+
 @lru_cache(96)
-def _trend(s0, s1, rate, fref):
+def _trend(lib, s0, s1, rate, fref):
     """取樣本身的音高慢慢飄了多少（音分，每 5 ms 一點），抖音已經抹掉。
 
     真人吹的音常常一開始偏高、後來才穩下來；短音只用到開頭那一段，聽起來就會走音。
     """
-    x = np.asarray(font().pcm[s0:s1], float) / 32768
+    x = np.asarray(_pcm(lib)[s0:s1], float) / 32768
     n = len(x)
     N = 1 << int(np.ceil(np.log2(n + rate // 4)))
     fr = np.fft.fftfreq(N, 1 / rate)
@@ -115,14 +120,17 @@ def note(inst, key, vel, dur, opt=()):
     vib (深度音分, 速率 Hz, 延遲 s)｜scoop (起始音分, ms)｜fall (結尾音分, ms)｜dyn ((位置 0–1, dB)…)
     lp 低通 Hz｜body 改用低／高幾個半音的取樣（琴身聽起來變小／變大）｜width 立體寬度 0–1｜cents 微調
     flat 0–1：把取樣本身忽大忽小的音量拉平（管樂的長音）｜true=1：扣掉取樣本身的音高飄移
+    air：加上吹氣聲，比樂音小幾 dB（口哨、笛子；太純的音聽起來像電子琴）
     """
     o = dict(opt)
-    f = font()
     key = float(key)
-    zk = int(round(key + o.get("body", 0)))
-    zs = f.pick(inst[0], inst[1], zk, int(vel))
+    if inst[0] == "real":
+        zs = real.pick(inst[1], key + o.get("body", 0), int(vel))
+    else:
+        zk = int(round(key + o.get("body", 0)))
+        zs = font().pick(inst[0], inst[1], zk, int(vel))
     if not zs:
-        raise ValueError(f"沒有取樣：{inst} key={zk} vel={vel}")
+        raise ValueError(f"沒有取樣：{inst} key={key} vel={vel}")
     out = None
     wid = o.get("width", 1.0)
     for z in zs:
@@ -137,7 +145,27 @@ def note(inst, key, vel, dur, opt=()):
             out[:len(st)] += st
     if "flat" in o:
         out = out * _flatten(out, dur, o["flat"])[:, None]
+    if "air" in o:
+        out = out + _air(out, key, o["air"], zlib.crc32(f"{inst}{key}{vel}{dur}".encode()))
     return out.astype(np.float32)
+
+
+def _air(x, key, db, seed):
+    """吹氣聲：雜訊用音高附近和高一點的兩個寬頻帶濾過，跟著樂音的音量走，開頭多一點點「呼」。"""
+    n = len(x)
+    e = np.sqrt((x ** 2).sum(1))
+    e = lfilter([.0012], [1, -.9988], e)            # 20 ms 平滑
+    t = np.arange(n) / SR
+    e = e + e.max() * .55 * np.exp(-t / .022) * np.minimum(t / .004, 1)
+    r = np.random.default_rng(seed).normal(size=(n, 2))
+    f = 440 * 2 ** ((key - 69) / 12)
+    y = 0
+    for c, q, g in ((f * 1.15, 1.2, 1.0), (min(f * 3, 5200), .8, .55)):
+        w = 2 * np.pi * c / SR
+        a = np.sin(w) / (2 * q)
+        y = y + g * lfilter([a / (1 + a), 0, -a / (1 + a)], [1, -2 * np.cos(w) / (1 + a), (1 - a) / (1 + a)], r, axis=0)
+    y = y * e[:, None]
+    return y * 10 ** (db / 20) * np.sqrt((x ** 2).sum() / max((y ** 2).sum(), 1e-12))
 
 
 def _flatten(x, dur, k):
@@ -152,7 +180,6 @@ def _flatten(x, dur, k):
 
 
 def _zone(z, key, vel, dur, o):
-    f = font()
     g = lambda n: z.get(n, 0)
     drum = o.get("drum", False)
     cents = (key - z["rootKey"]) * g("scale") + 100 * g("coarse") + g("fine") + z["corr"] + o.get("cents", 0)
@@ -191,7 +218,7 @@ def _zone(z, key, vel, dur, o):
     if o.get("true"):                              # 把取樣自己的音高飄移扣回來，抖音留著
         off = 100 * g("coarse") + g("fine") + z["corr"] - tune().get(f'{z["name"]}|{z["rootKey"]}', 0)
         fr = 440 * 2 ** ((z["rootKey"] - 69 - off / 100) / 12)
-        tr = _trend(z["s0"], z["s1"], z["rate"], fr)
+        tr = _trend(z.get("lib"), z["s0"], z["s1"], z["rate"], fr)
         p = o.get("skip", 0) / 1000 * z["rate"] + np.cumsum(inc)
         if z["loop"]:
             a, b = z["l0"] - z["s0"], z["l1"] - z["s0"]
@@ -200,7 +227,7 @@ def _zone(z, key, vel, dur, o):
         w = int(.06 * SR)
         inc *= 2.0 ** (-np.convolve(np.pad(dv, w, "edge"), np.ones(w) / w, "same")[w:-w] / 1200)
     x = np.zeros(n)
-    _play(f.pcm, z["s0"], z["s1"], z["l0"], z["l1"], z["loop"],
+    _play(z["pcm"] if "pcm" in z else font().pcm, z["s0"], z["s1"], z["l0"], z["l1"], z["loop"],
           z["s0"] + o.get("skip", 0) / 1000 * z["rate"], inc, TAB, x)
     db = -np.clip((t - A - Hd) / D * 100, 0, S)
     db -= np.clip((t - dur) / R * 100, 0, None)

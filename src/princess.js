@@ -143,7 +143,7 @@ SCN.closet={song:'lav',init(){const o=PX.o&&Object.keys(WEAR).find(b=>WEAR[b].d.
  up(){if(D.strip){D.strip=0;const b=stUp();if(b!==null)SCN.closet.page(b)}},
  hint(P){return D.t>22?homeBtnHint(P):null},
  draw(){const G=SCN.closet.geo(),{s,ms,mx,my}=G,I=ISLE[D.b];boudoir(s,mx,my,ms);rr(G.x0-14*s,G.y0-16*s,G.x1-G.x0+28*s,G.y1-G.y0+26*s,24*s,'#d99a6e');st(INK,4);rr(G.x0-4*s,G.y0-6*s,G.x1-G.x0+8*s,G.y1-G.y0+6*s,16*s,'#fbe3cc');st(INK,2.5);
-  for(const[K,id,x,y,a,b,own]of G.A){const on=id==='day'?!PX.o:PX.o&&PX.o[K]===id,h=K==='d'?min(b*.9,a*(id==='day'?.82:1.3)):K==='w'?b*.8:min(b*.82,a*.62);rr(x-a/2,y-b/2,a,b,18*s,!own?'#f1dfd2':on?'#fff0b8':'#fffaf4');st(!own?'rgba(110,60,40,.25)':on?'#f0a030':'rgba(110,60,40,.55)',on?6:2.5);
+  for(const[K,id,x,y,a,b,own]of G.A){const on=id==='day'?!PX.o:PX.o&&PX.o[K]===id,h=K==='d'?min(b*.9,a*(id==='day'?.8:1.12)):K==='w'?b*.8:min(b*.82,a*.62);rr(x-a/2,y-b/2,a,b,18*s,!own?'#f1dfd2':on?'#fff0b8':'#fffaf4');st(!own?'rgba(110,60,40,.25)':on?'#f0a030':'rgba(110,60,40,.55)',on?6:2.5);
    if(own)wearIcon(K,id,x,y,h);else if(GI){const n=200,m=silo(K+id,n,n,()=>wearIcon(K,id,0,0,K==='c'?110:180)),q=h*(K==='c'?1.5:1.1),j=D.no===id?sin((T-D.nt)*30)*5*s*Math.exp(-(T-D.nt)*4):0;g.drawImage(m,x-q/2+j,y-q/2,q,q)}}
   zoey(mx,my,ms*1.02,D.tw<1.5?{tw:ez(D.tw/1.5)*PI*4,...(PX.o?{}:{tw:undefined,cheer:1,happy:1})}:{cheer:true,happy:T%4<2.4||T-(D.pt||-9)<1.4});
   /* 島名牌＋底部小島列：一座島一頁 */

@@ -19,7 +19,7 @@ with sync_playwright() as p:
         if s.get('zz_future')!={'keep':1}:w.append('unknown field dropped')
         if json.loads(t.g.evaluate("localStorage.getItem('zoeyq.b0')") or '{}').get('t')!=raw['t']:w.append('no backup of the old save')
         t.g.mouse.click(4,327);t.ev("SPD=8");t0=time.time();ok=False
-        while time.time()-t0<40 and not t.e:
+        while time.time()-t0<100 and not t.e:
             v=t.ev("[scene,!!tr]")
             if v[0]=='make' and not v[1]:ok=True;break
             if v[0]=='home' and not v[1] and t.ev("D.sel===undefined&&ballOf()<0&&!fullWait()"):x,y=t.ev('homeSpots()[0].slice(0,2)');t.g.mouse.click(x,y);time.sleep(.15)
