@@ -170,7 +170,8 @@ tbun 1.6 22
 tpin 1.5 22
 tlmp 1.4 22
 tcap 1.1 22
-tamb 1.05 22
+tamb 1.3 26
+tama 1.3 26
 tamw 1.3 22
 tech 1.25 22
 thwb 1.2 22

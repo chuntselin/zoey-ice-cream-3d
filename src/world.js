@@ -67,4 +67,4 @@ function homeSky(){g.fillStyle=lg(0,H*.62,'#7fcdf3','#bfe8f7','#fdf3dc');g.fillR
  titleDraw();
  if(mute)at(W*(port?.5:.5),H*(port?.262:.185),.8,()=>{el(0,0,24,24,'rgba(255,249,239,.9)');pa(INK,()=>{g.moveTo(-13,-5);g.lineTo(-6,-5);g.lineTo(3,-12);g.lineTo(3,12);g.lineTo(-6,5);g.lineTo(-13,5)});ln([[8,-6],[16,6]],'#d9594c',4);ln([[16,-6],[8,6]],'#d9594c',4)})}}
 /* 立體的標題字，一個一個輕輕跳 */
-function titleDraw(){const fs=port?min(W*.185,H*.096):min(W*.092,H*.118,92),y0=H*(port?.075:.088);(port?[[0,1,2],[3,4,5,6]]:[[0,1,2,3,4,5,6]]).forEach((L,j)=>{const n=L.length,st=fs*1.0;L.forEach((i,a)=>{const u=(a-(n-1)/2),v=u/((n-1)/2);pic3('ltr'+i,W/2+u*st,y0+j*fs*1.10+v*v*fs*.16+sin(T*2+i*.7)*fs*.035,fs/1.02,v*.09+sin(T*1.6+i)*.02)})})}
+function titleDraw(){const{fs,y0,L:LL}=titleG();homeSong();LL.forEach((L,j)=>{const n=L.length,st=fs*1.0;L.forEach((i,a)=>{const u=(a-(n-1)/2),v=u/((n-1)/2);{const z=ltrUp(i);pic3('ltr'+i,W/2+u*st,y0+j*fs*1.10+v*v*fs*.16+sin(T*2+i*.7)*fs*.035-z*fs*.17,fs/1.02*(1+z*.17),v*.09+sin(T*1.6+i)*.02)}})})}

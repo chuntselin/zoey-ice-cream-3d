@@ -12,7 +12,7 @@ STATIC="""()=>{const G=window.__g,E=[],B=new Set(['pour','freeze','pull','shave'
   if(!['lem','snow'].includes(l.type)&&!l.steps.some(s=>(s[1]||[]).includes(l.fav))&&l.type!=='lem')E.push(t+'favourite not offered');try{G.goal(i)}catch(e){E.push(t+'goal '+e.message)}});return E}"""
 with sync_playwright() as p:
     b=p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"]);e=[];fail=[]
-    g=b.new_page(viewport={"width":w,"height":h});g.on("pageerror",lambda x:e.append(str(x)+' '+str(x.stack)[:260]));g.goto("http://localhost:8123/index.html");g.wait_for_function("window.__vall",timeout=60000);time.sleep(1.2)
+    g=b.new_page(viewport={"width":w,"height":h});g.on("pageerror",lambda x:e.append(str(x)+' '+str(x.stack)[:260]));g.goto("http://localhost:"+__import__('os').environ.get('PORT','8123')+"/index.html");g.wait_for_function("window.__vall",timeout=60000);time.sleep(1.2)
     st=g.evaluate(STATIC)
     if ori=='L':print('static',len(st),'problems',st[:12])
     fail+=st;G=lambda q:g.evaluate("window.__g."+q);g.mouse.click(4,h-3);G("spd(%s)"%os.environ.get("SPD","3"))

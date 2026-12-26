@@ -33,6 +33,27 @@ python3 check.py 輸出資料夾              # 四項檢查；後面加 1 2 3 4
 | `known.py` | 原創性比對用的曲庫 |
 | `LICENSE.md` | 授權，以及上線時要標示誰 |
 
+## 有人唱的版本
+
+`m_song`（整首）和 `m_songend`（最後兩句加口號）是 `sing/make_song.py` 做的，長度和 `m_theme` 完全一樣，唱完可以無縫接純音樂。
+
+```bash
+# 聲庫 Qixuan_v2.7.0_DiffSinger_OpenUtau.zip（401 MB）：github.com/yqzhishen/qixuan-diffsinger 的 Releases
+# 聲碼器 pc_nsf_hifigan_44.1k_hop512_128bin_2025.02.oudep（改名 .zip 解開）：github.com/openvpi/vocoders 的 Releases
+# Kokoro：src/voice-setup.sh 會下載到 src/tts
+pip install --break-system-packages onnxruntime pyworld kokoro-onnx
+export QIXUAN=解開的聲庫資料夾 VOCODER=解開的.onnx KOKORO=../../tts
+cd sing && python3 make_song.py 輸出資料夾      # 約 8 分鐘；要先有 ../out/theme.wav 和 theme_karaoke.wav
+```
+
+| 檔案 | 內容 |
+|---|---|
+| `sing/ds.py` | 歌手：每句一段，時長、音高、氣聲由聲庫自己的模型預測。`gender` 越大越像小孩 |
+| `sing/chant.py` | 英文口號：`EV` 是拍子、字、音高 |
+| `sing/make_song.py` | 誰唱哪一句、混音、剪出結尾 |
+
+歌聲每次重做都會有一點不同。授權和要標示的字在 `../sound/LICENSE.md`。
+
 ## 作曲的想法
 
 - F 大調、每分鐘 105 拍、輕搖擺，唱的音域 D4–C5。遊戲現有的音效用 C D E G A，都在 F 大調裡，疊在一起不會打架

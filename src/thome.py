@@ -4,7 +4,7 @@ S=[("map","0"),("walk","2"),("make","2"),("clear","{lv:2}"),("free","0"),("park"
 with sync_playwright() as p:
     b=p.chromium.launch();e=[];files=[]
     for n,w,h in(("L",1133,744),("P",744,1133)):
-        g=b.new_page(viewport={"width":w,"height":h});g.on("pageerror",lambda x:e.append(str(x)+str(x.stack)[:200]));g.goto("http://localhost:8123/index.html");time.sleep(2);G=lambda q:g.evaluate("window.__g."+q);bad=[]
+        g=b.new_page(viewport={"width":w,"height":h});g.on("pageerror",lambda x:e.append(str(x)+str(x.stack)[:200]));g.goto("http://localhost:"+__import__('os').environ.get('PORT','8123')+"/index.html");time.sleep(2);G=lambda q:g.evaluate("window.__g."+q);bad=[]
         for i,(s,a) in enumerate(S):
             G(f"enter('{s}',{a})");time.sleep(.7)
             if n=='L':g.screenshot(path=f"shots/h{i}.png");files.append(f"shots/h{i}.png")

@@ -28,14 +28,17 @@ const has=n=>!RCO&&picOn(n);
 {const b0=steth;steth=function(x0,y0,x,y,s,pr){if(!has('tste'))return b0(x0,y0,x,y,s,pr);tubeS(()=>{g.beginPath();g.moveTo(x0,y0);g.bezierCurveTo(x0+(x-x0)*.25,y0+150*s,x-90*s,y+130*s,x,y)},9.4*s,'#62c4ba');shadS(x+3*s,y+7*s,27*s,25*s,.22);at(x,y,s*(1+pr*.07),()=>pic3('tste',0,0,100))}}
 /* X 光片的框 */
 const xrF=(x,y,s)=>{if(!has('txry'))return 0;pic3('txry',x,y,103*s);return 1};
-/* 救護車：車身的窗戶是空的，後面先畫坐在裡面的 */
-{const a0=ambuCar;ambuCar=function(x,y,s,o={}){if(RCO||!allPic(['tamb','tamw']))return a0(x,y,s,o);at(x,y,s,()=>{const wb=sin((o.d||0)*.06)*1.4,L=(o.si||0)%1<.5;shadS(6,3,158,12,.30);g.translate(0,wb);
- const w1=()=>{g.beginPath();g.roundRect(-119,-122,108,58,13)},w2=()=>{g.beginPath();g.moveTo(9,-122);g.lineTo(56,-122);g.quadraticCurveTo(76,-120,84,-104);g.lineTo(97,-78);g.lineTo(97,-65);g.lineTo(9,-65);g.closePath()};
- g.save();w1();g.fillStyle=lg(-122,-64,'#a9d9ee','#dff3fb');g.fill();w1();g.clip();if(o.who)animal(o.who,-66,-26+(1-(o.wk===undefined?1:o.wk))*80,.52,{look:[.4,0],...(o.ow?{ow:o.ow}:{})});g.restore();
+/* 救護車：車身的窗戶是空的，後面先畫坐在裡面的。圖切成車尾、一節窗戶、車頭，中間那一節重複畫 */
+{const a0=ambuCar;ambuCar=function(x,y,s,o={}){if(RCO||!allPic(['tamb','tamw','tama']))return a0(x,y,s,o);const M=ambuL(o);at(x,y,s,()=>{const wb=sin((o.d||0)*.06)*1.4,L=(o.si||0)%1<.5,B=M.l-20;shadS((B+158)/2,3,(162-B)/2,12,.30);g.translate(0,wb);
+ const w1=()=>{g.beginPath();g.roundRect(6.5,-122,65,58,13)},w2=()=>{g.beginPath();g.moveTo(9,-122);g.lineTo(56,-122);g.quadraticCurveTo(76,-120,84,-104);g.lineTo(97,-78);g.lineTo(97,-65);g.lineTo(9,-65);g.closePath()},
+ gl=(f,q)=>{g.save();f();g.clip();g.fillStyle='rgba(255,255,255,.26)';g.beginPath();g.moveTo(q,-130);g.lineTo(q+20,-130);g.lineTo(q-14,-56);g.lineTo(q-34,-56);g.closePath();g.fill();g.restore()},
+ cut=(a,b)=>{g.save();g.beginPath();g.rect(a,-215,b-a,240);g.clip();pic3('tamb',0,0,100);g.restore()},ws=M.w.map(q=>({...q,f:max(.02,q.f)}));
+ for(const q of ws){g.save();g.translate(q.x,0);g.scale(q.f,1);w1();g.fillStyle=lg(-122,-64,'#a9d9ee','#dff3fb');g.fill();w1();g.clip();if(q.c)ambuA(q.c);g.restore()}
  g.save();w2();g.fillStyle=lg(-122,-64,'#b6e0f2','#e6f6fc');g.fill();w2();g.clip();zoeyDoc(49,-17,.425,{happy:o.happy});g.restore();
- pic3('tamb',0,0,100);for(const f of[w1,w2]){g.save();f();g.clip();g.fillStyle='rgba(255,255,255,.26)';const q=f===w1?-96:30;g.beginPath();g.moveTo(q,-130);g.lineTo(q+20,-130);g.lineTo(q-14,-56);g.lineTo(q-34,-56);g.closePath();g.fill();g.restore()}
- for(const k of[-80,92])at(k,-16,1,()=>pic3('tamw',0,0,106),(o.d||0)/27);
- if(o.on){g.globalCompositeOperation='lighter';const c=L?'255,90,120':'70,150,255',e=g.createRadialGradient(-40,-152,4,-40,-152,62);e.addColorStop(0,'rgba('+c+',.85)');e.addColorStop(.4,'rgba('+c+',.35)');e.addColorStop(1,'rgba('+c+',0)');g.fillStyle=e;g.fillRect(-104,-216,128,128);g.globalCompositeOperation='source-over'}})}}
+ g.save();g.translate(M.l+80,0);cut(-165,-79.4);g.restore();for(const q of ws){g.save();g.translate(q.x,0);g.scale(q.f,1);g.translate(80,0);cut(-80.3,-1.7);g.restore()}cut(-2.3,165);
+ for(const q of ws){g.save();g.translate(q.x,0);g.scale(q.f,1);gl(w1,30);g.restore()}gl(w2,30);
+ for(const[k,z]of[...M.wh,[92,1]])at(k,-16,max(.02,z),()=>{pic3('tama',0,0,100);g.rotate((o.d||0)/27);pic3('tamw',0,0,106)});
+ if(o.on){g.globalCompositeOperation='lighter';const c=L?'255,90,120':'70,150,255',e=g.createRadialGradient(33,-152,4,33,-152,62);e.addColorStop(0,'rgba('+c+',.85)');e.addColorStop(.4,'rgba('+c+',.35)');e.addColorStop(1,'rgba('+c+',0)');g.fillStyle=e;g.fillRect(-31,-216,128,128);g.globalCompositeOperation='source-over'}})}}
 /* 超音波的外框（螢幕是空的，內容先畫） */
 const echoF=()=>{if(!has('tech'))return 0;pic3('tech',0,0,100);return 1};
 /* 身高體重 */
@@ -63,6 +66,6 @@ const dripStar=q=>{if(!allPic(['tdr0','tdr1']))return 0;pic3('tdr0',0,0,100);g.s
 /* 診所先要載好的圖：依看診的步驟 */
 const TPIC={heart:['tste'],ice:['ticb'],wrap:['trol'],pull:['ttwz0','ttwz1'],cream:['tswb'],wash:['tcot0','tcot1'],band:['tpl0','tpl1','tpl2'],soap:['tspg'],shower:['tshw'],xray:['txry','str0'],look:['ttch','tldy'],bug:['tleaf','tldy'],drop:['tdrp'],comb:['tcmb'],shot:['tsh0','tsh1','tsh2','tpl1'],aah:['ttch'],temp:['ttmp','str0'],wipe:['ttis'],syrc:['tsy0','tsy1','tsy2'],syrg:['tspn'],pat:['tplm'],steam:['tneb'],brush:['tbrs'],tbug:['ttbg'],rinse:['tcup'],echo:['tech','tprb'],rub:['tplm'],dab:['tswb'],pinw:['tpin'],fan:['tfan'],patch:['tco0','tco1','tco2'],tuck:['tlmp'],drip:['tdr0','tdr1','str0','tpol'],light:['tlmp'],doll:['tdol','tsh0','tsh1','tsh2','str0'],plush:['tbun'],hw:['thwb','thwf','thwc','tsc0','tsc1','tsc2','tsc3','tsc4'],bp:['tbpc','tbpb','tbpg'],bell:['tbel']};
 /* 打開診所時，先載前兩位病人要用的；其他的進去以後慢慢載 */
-const clinicNeed=()=>['tamb','tamw','tcap','tste'];
+const clinicNeed=()=>['tamb','tamw','tama','tcap','tste'];
 let tpT=0;const tpLoad=w=>{if(performance.now()<tpT)return;tpT=performance.now()+120;for(let j=0;j<w.q.length;j++){const c=w.q[(w.i+j)%w.q.length];if(!c||j&&w.i+j>=w.q.length)break;for(const z of c.z)for(const n of TPIC[z]||[])if(PICL.p[n]&&!PIC[n]){picOn(n);return}}for(let i=0;i<8;i++){const n='tmd'+i;if(PICL.p[n]&&!PIC[n]){picOn(n);return}}};
 {const u0=SCN.clinic.upd;SCN.clinic.upd=function(dt){if(D.q)tpLoad(D);return u0.call(this,dt)}}

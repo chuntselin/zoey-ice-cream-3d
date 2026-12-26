@@ -66,6 +66,7 @@ QR 裡是整份存檔，所以一張截圖就能全部讀回來，不用登入�
 - 英文單字：[Kokoro](https://github.com/hexgrad/kokoro)（Apache 2.0）
 - 字型：jf open 粉圓 Huninn（OFL）；夜市招牌的字是 Noto Sans CJK TC（OFL），只留用到的字
 - 主題曲、心情音樂、短曲：自己作曲，音色取自 Fluid (R3) SoundFont，© 2000-2002, 2008 Frank Wen（MIT），全文在 [src/sound/LICENSE.md](src/sound/LICENSE.md)
+- 主題曲的歌聲是 AI 合成的：聲庫「[绮萱](https://github.com/yqzhishen/qixuan-diffsinger)」、合成技術 [DiffSinger](https://github.com/openvpi/DiffSinger)；聲碼器來自 [OpenVPI Team](https://github.com/openvpi/vocoders)（CC BY-NC-SA 4.0）。英文口號的一部分是 Kokoro。條件和出處在 [src/sound/LICENSE.md](src/sound/LICENSE.md)
 - 路上和做冰品的背景音樂：公有領域英文兒歌
 
 插圖與角色請勿轉作他用。

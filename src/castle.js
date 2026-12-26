@@ -38,7 +38,7 @@ function homeDraw(dt){const s=wS(),y=port?H*.6:H*.74,q=homeSpots(),ball=ballOf()
 const homeBtnHint=P=>{const b=btns()[0];return b?P(b[1]+10,b[2]+12):null};
 const goStart=()=>PX.nx>=0&&done===(PX.nx+1)*5?go('bridge',PX.nx):go('map');
 const goClinic=lv=>{const c=clinXY();D.sel=3;D.st=0;S.bell();party(c.x,c.y-120*c.k,16);en('clinicw');later(.8,()=>go('clinic',lv===undefined?{}:{lv}))};
-function homeUp(){const h=hold;hold=0;if(h>1.2||tr||D.sel!==undefined)return;
+function homeUp(){const h=hold;hold=0;if(h>1.2||tr||D.sel!==undefined)return;if(titleTap())return;
  /* 首頁的朋友：小手指點到附近，就算最近的那一隻 */
  let f=null,fd=1e9;for(const q of homeFr()){const d=Math.hypot(ptr.x-q[1],ptr.y-q[2]+80*q[3]);if(d<fd){fd=d;f=q}}if(f&&fd<max(66*f[3],58)){if(f[4])return goClinic(f[0]);const k=LEVELS[f[0]].a;S.yay();en(k);favUp(k);D.fx[f[0]]=0;party(f[1],f[2]-100*f[3],10);return}
  const c=clinXY();if(abs(ptr.x-c.x)<136*c.k&&ptr.y>c.y-218*c.k)return goClinic();

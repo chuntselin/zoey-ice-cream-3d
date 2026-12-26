@@ -9,6 +9,18 @@ Skip to My Lou、Row Row Row Your Boat、This Old Man、Old MacDonald、Mary Had
 Frère Jacques、Pop! Goes the Weasel、London Bridge、Lavender's Blue、Hot Cross Buns。
 比對過的曲子列在 `known.py`（遊戲現有的 11 首，加上 110 首兒歌、民謠、冰淇淋車與台灣街頭常聽到的旋律）。
 
+## 歌聲：聲庫「绮萱」（DiffSinger），AI 合成
+
+`m_song.mp3`、`m_songend.mp3` 的中文歌聲是 AI 合成的，用聲庫「绮萱」（Qixuan）v2.7.0 和合成技術 DiffSinger。
+聲庫：<https://github.com/yqzhishen/qixuan-diffsinger>，數據提供 颜绮萱，模型訓練 YQ之神，技術支持 DiffSinger、OpenVPI Team。
+
+- 使用條款允許公開分享，但要標示：AI 合成、聲庫名稱「绮萱」、技術名稱「DiffSinger」。進度卡的左下角和 README 都有寫，**不要拿掉**
+- 不能用別的名字稱呼這個歌聲；不能拿這些歌聲去訓練或複製成別的聲音（包括講話的聲音）
+- 模型檔不放進 repo
+- 聲碼器：DiffSinger Community Vocoder「PC-NSF-HiFiGAN 2025.02」，OpenVPI Team，CC BY-NC-SA 4.0（非商業使用）：<https://github.com/openvpi/vocoders>
+
+英文口號一部分用同一個聲庫唱，一部分用 Kokoro-82M（Apache 2.0）的英文女聲變成小朋友：<https://huggingface.co/hexgrad/Kokoro-82M>
+
 ## 樂器取樣：Fluid (R3) General MIDI SoundFont
 
 主題曲、短音效、心情音樂全部，以及十一首兒歌的大部分樂器，是用 `FluidR3_GM.sf2` 的真實樂器取樣算出來的。音色庫本身沒有放進這個 repo，`fetch.sh` 會去下載。

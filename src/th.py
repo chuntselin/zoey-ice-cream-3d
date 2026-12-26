@@ -4,11 +4,12 @@ from playwright.sync_api import sync_playwright
 def mk():
     s=open('game/index.html').read();k="const hot=window.claude";assert s.count(k)>=1
     open('game/_t.html','w').write(s.replace(k,"window.__ev=q=>eval(q);\n"+k,1))
-BASE='http://localhost:8123/_t.html'      # over http: browser storage on file:// pages is unreliable in this Chromium
+PORT=int(__import__('os').environ.get('PORT','8123'))      # another copy of the project: give it its own PORT, or it is tested with the pages of this one
+BASE=f'http://localhost:{PORT}/_t.html'      # over http: browser storage on file:// pages is unreliable in this Chromium
 def srv():
     import socket,subprocess
     with socket.socket() as k:
-        if k.connect_ex(('localhost',8123)):subprocess.Popen([sys.executable,'-m','http.server','8123','-d','game'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
+        if k.connect_ex(('localhost',PORT)):subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'-d','game'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 srv()
 class T:
     def __init__(s,p,w=1133,h=744,wait=True,store=None):

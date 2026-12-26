@@ -30,9 +30,10 @@ python3 core.py && python3 build.py   # 改完程式後建置，產生 game/inde
 | `soft.js` | 霧面公仔的畫法：換掉 `el rr pa st ln blob eye mouth paws`，所有動物、冰品、機器、風景一起變，不用算圖。黑框自動改成同色系的淡線 |
 | `puppet.js` | 小羽、爸爸、媽媽：頭、辮子、身體、手、腳是分開的圖，動作由程式轉；眼睛和嘴巴由程式畫 |
 | `art3d/zoey.py`、`toy.py` | 用 Blender 算那些圖，產生 `game/zoey.js`（要 `pip install bpy cairocffi scikit-image`）。`zoey.py gown` 只重算一組 |
-| `band.js`、`sound/` | 首頁主題曲、城堡、診所、舞會、夜晚的音樂，過關等短曲；載不到就放原本的兒歌 |
+| `band.js`、`sound/` | 首頁主題曲、城堡、診所、舞會、夜晚的音樂，過關等短曲；載不到就放原本的兒歌。打開遊戲後首頁先放有人唱的 `m_song`，唱完一遍無縫接純音樂 `m_theme`；玩完一座島放 `m_songend`。`songT()` 是唱到第幾秒，標題的字和愛心照它跳 |
+| `music/sing/` | 做出歌聲的程式。歌聲的授權要求標示「绮萱」「DiffSinger」「AI 合成」，寫在進度卡左下角和 README，不要拿掉；也不能拿歌聲去做講話的聲音 |
 | `taiwan.js` | 台灣島五個風景 |
-| `clinic2.js` | 新診所：掛號、牙科、藥局、病房、護士、新的病和檢查 |
+| `clinic2.js` | 新診所：救護車、掛號、牙科、藥局、病房、護士、新的病和檢查。救護車載所有還沒治好的（一趟最多五隻），一隻一節窗戶；`tamb` 這張圖切成車尾、窗戶、車頭三段，窗戶那段重複畫 |
 | `isl/NN_*.js` | 每座島的動物、冰品、做法 |
 | `princess.js`、`wear.js` | 存檔裡的公主資料、換裝、舞會、寶石；57 套衣服 |
 | `clinic.js` | 八種小傷、診所工具與步驟 |
@@ -89,7 +90,7 @@ GitHub Pages 讀的是 `gh-pages` 分支，內容等於 `docs/`，只由 `releas
 
 ## 測試
 
-看畫面用 `look.py out.jpg L home,walk:0,make:3:2`（`場景:關卡:秒數:衣服`）、`lookan.py` 全部動物、`lookdish.py` 全部冰品、`lookcl.py` 看診每一步。`tband.py` 音樂、`tside.py` 新舊兩版互不影響、`tcost.py` 看每一格要畫多久、`tclin2.py` 看診、`tplay2.py` 三輪與路上的事。
+看畫面用 `look.py out.jpg L home,walk:0,make:3:2`（`場景:關卡:秒數:衣服`）、`lookan.py` 全部動物、`lookdish.py` 全部冰品、`lookcl.py` 看診每一步。`tband.py` 音樂和主題曲、`tride.py` 救護車和號碼牌、`tside.py` 新舊兩版互不影響、`tcost.py` 看每一格要畫多久、`tclin2.py` 看診、`tplay2.py` 三輪與路上的事。
 
 `saves.py` 舊存檔、`tcode.py` 進度代碼與舊截圖、`tcard.py` 進度卡讀回流程、`ut.py 0 100 L` 逐關、`tslow.py L 0 100` 小孩按很久又會晃的手指逐關（機器太忙時 `ut.py` 會誤判卡住，單獨重跑那幾關再看）、`tall20.py L 0 20` 每座島完整流程、`tmonk3.py L 7 1 6` 亂點、`tweb.py` 離線與更新、`thome.py` 回首頁鈕、`tbar.py` iPad 狀態列會不會蓋到畫面、`trx.py 0` 動物受傷時的動作、`tclip.py` 圖有沒有被切邊、`ttouch.py` 小孩的手（手掌、滑開、按鈕大小）和出錯自動復原。`L` 是橫向，`P` 是直向。
 

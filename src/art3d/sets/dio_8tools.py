@@ -155,16 +155,19 @@ def solid_(P,y0,y1,M,bv):
     cu=bpy.data.curves.new('p','CURVE');cu.dimensions='2D';cu.fill_mode='BOTH';cu.extrude=max(.001,(y1-y0)/2-bv);cu.bevel_depth=bv;cu.bevel_resolution=5;q=cu.splines.new('POLY');q.points.add(len(P)-1);q.use_cyclic_u=True
     for p,(a,b) in zip(q.points,P):p.co=(a,b,0,1)
     return link('p',cu,M,(0,(y0+y1)/2,0),(math.pi/2,0,0),smooth=False)
+# the ambulance: back end (left of -.80), one window for one animal (-.80 .. -.02), the driver (right of -.02). the game cuts the picture there and repeats the middle, one window for every animal
 @T8('tamb',3.3,1.86,.12,5.,True)
 def _():
-    W_=mat('#fffdf8',.38,coat=.35);B_=round_([(-1.30,.20),(-1.30,1.32),(.60,1.32),(.92,1.12),(1.10,.78),(1.42,.66),(1.42,.20)],.17);solid_(B_,-.42,.55,W_,.07)
-    P_=m('#ffa9bd');box((.05,-.425,.475),(2.70,.05,.15),P_,.02);box((.06,-.40,.20),(2.74,.12,.13),m('#c6d2da'),.05);box((1.44,-.05,.235),(.17,.96,.17),m('#c6d2da'),.07);box((-1.33,-.05,.235),(.13,.96,.17),m('#c6d2da'),.06)
-    M_=m('#ff9fb4');w1=round_([(-1.17,.66),(-1.17,1.20),(-.13,1.20),(-.13,.66)],.13);w2=round_([(.10,.66),(.10,1.20),(.56,1.20),(.80,1.08),(.955,.80),(.955,.66)],.11);H=hold_()
+    W_=mat('#fffdf8',.38,coat=.35);B_=round_([(-1.00,.20),(-1.00,1.32),(.60,1.32),(.92,1.12),(1.10,.78),(1.42,.66),(1.42,.20)],.17);solid_(B_,-.42,.55,W_,.07)
+    P_=m('#ffa9bd');box((.20,-.425,.475),(2.40,.05,.15),P_,.02);box((.21,-.40,.20),(2.44,.12,.13),m('#c6d2da'),.05);box((1.44,-.05,.235),(.17,.96,.17),m('#c6d2da'),.07);box((-1.03,-.05,.235),(.13,.96,.17),m('#c6d2da'),.06)
+    M_=m('#ff9fb4');w1=round_([(-.715,.66),(-.715,1.20),(-.105,1.20),(-.105,.66)],.13);w2=round_([(.10,.66),(.10,1.20),(.56,1.20),(.80,1.08),(.955,.80),(.955,.66)],.11);H=hold_()
     for w in(w1,w2):
-        tube([(x,-.445,z) for x,z in w],.036,M_,cyc=True);flat_(w,-.60,H,.004)
-    cyl((-.40,.0,1.40),.36,.07,m('#c6d2da'),n=40,b=.02).scale=(1,.6,1);box((-.40,0,1.52),(.56,.36,.20),mat('#ff8293',.2,coat=.7),.09,6);egg((-.50,-.17,1.565),(.10,.02,.03),mat('#ffffff',.3,emit='#ffffff',power=.4),n=12)
+        tube([(x,-.445,z) for x,z in w],.034,M_,cyc=True);flat_(w,-.60,H,.004)
+    cyl((.33,.0,1.40),.34,.07,m('#c6d2da'),n=40,b=.02).scale=(1,.6,1);box((.33,0,1.52),(.52,.36,.20),mat('#ff8293',.2,coat=.7),.09,6);egg((.24,-.17,1.565),(.10,.02,.03),mat('#ffffff',.3,emit='#ffffff',power=.4),n=12)
     egg((1.415,-.33,.52),(.065,.09,.10),mat('#ffe58a',.2,coat=.6,emit='#ffd34d',power=.5),n=24);cyl((.53,-.44,.36),.175,.05,m('#fffaf0'),n=44,rot=(math.pi/2,0,0),b=.015);heart3(.53,-.485,.35,.105,'#ff5f86');tube([(.98,-.44,.60),(.98,-.44,.28)],.010,m('#e6dcd4'));box((.86,-.45,.60),(.12,.03,.035),m('#c6d2da'),.012)
-    for x in(-.80,.92):tube([(x+.265*math.cos(a),-.43,.16+.265*math.sin(a)) for a in[math.pi*k/14 for k in range(15)]],.045,m('#e6dcd4'));cyl((x,-.30,.16),.235,.30,m('#4a4048'),n=44,rot=(math.pi/2,0,0),b=.02)
+# what a wheel sits in, drawn over the side of the car
+@T8('tama',.66,.33,.05,5.)
+def _():tube([(.265*math.cos(a),-.43,.265*math.sin(a)) for a in[math.pi*k/18 for k in range(19)]],.045,m('#e6dcd4'));cyl((0,-.30,0),.235,.30,m('#4a4048'),n=44,rot=(math.pi/2,0,0),b=.02)
 @T8('tamw',.58,.27,.27)
 def _():
     cyl((0,0,0),.235,.16,m('#51464f'),n=54,rot=(math.pi/2,0,0),b=.05);cyl((0,-.07,0),.145,.05,mat('#dfe6ec',.25,metal=.4,coat=.4),n=44,rot=(math.pi/2,0,0),b=.02);[egg((.085*math.cos(a),-.10,.085*math.sin(a)),(.030,.012,.030),m('#a9b6c0'),n=12) for a in[TAU*k/5 for k in range(5)]];ball((0,-.10,0),.038,m('#ff9fb4'),n=16)

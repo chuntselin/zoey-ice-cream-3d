@@ -18,6 +18,7 @@ for a,b in(("document.hidden)return;const n=songOf();","document.hidden)return;i
  ("if(w.t>1.9&&!w.z){w.z=1;","if(w.t>(w.jg?3.2:1.9)&&!w.z){w.z=1;"),("if(w.t>4.6&&!w.out){w.out=1;afterClear(w.lv)}","if(w.t>(w.jg?5.8:4.6)&&!w.out){w.out=1;afterClear(w.lv)}"),
  ("save();S.yay();en('sopretty');later(1.7,","save();jing('dress')?later(1.6,()=>en('sopretty')):(S.yay(),en('sopretty'));later(2.8,"),("if(w.tt>4.4&&!w.out){w.out=1;go('walk',w.lv)}","if(w.tt>5.2&&!w.out){w.out=1;go('walk',w.lv)}"),
  ("if(Q.mk)Q.mk(w.m,1);S.yay();","if(Q.mk)Q.mk(w.m,1);SCN.clinic.key()==='hug'&&jing('healed')||S.yay();"),
+ ("if(o.home){later(.8,()=>say('大家都吃飽了！回家看醫生！'));return}","if(o.home)return;"),("if(D.home){if(D.t>8)go('home');return}","if(D.home)return bridgeHome(dt);"),("u=cl(.02+w.t*(port?.085:.065)","u=cl(.02+(w.wt||w.t)*(port?.085:.065)"),
  ("S.bell();S.yay();party(W/2,H*.5,40);if(w.set)","jing('island',.55)||(S.bell(),S.yay());party(W/2,H*.5,40);if(w.set)")):assert s.count(a)==1,(s.count(a),a[:70]);s=s.replace(a,b)
 import shutil,os;[shutil.copy(f,'game') for f in glob.glob('sound/*.mp3')];[os.remove(f) for f in glob.glob('game/*.webp') if not os.path.exists('pics/'+os.path.basename(f))];[shutil.copy(f,'game') for f in glob.glob('pics/*.webp')]
 # the curtain waits for the pictures of the next scene, three seconds at most
