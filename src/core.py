@@ -248,7 +248,7 @@ r("const N=Math.ceil(LEVELS.length/5);let b=vWant","const N=Math.ceil(LEVELS.len
 r("Math.min(b+1,Math.ceil(LEVELS.length/5))];vNext()}","Math.min(b+1,Math.ceil(LEVELS.length/5)),Math.ceil(LEVELS.length/5)+1];vNext()}")
 r("vWant=[];\nwindow.VADD","vWant=[0,Math.ceil(LEVELS.length/5)+1];\nwindow.VADD",False)
 r("get px(){return PX},","get px(){return PX},px0:()=>okPx({}),save,homeFr,waitQ,")
-r("vFor(a);else vNext();","vFor(a);else{if(['clinic','castle','garden','closet','gala','dress','tale','park','slide','caro','rain','mole','track','worm','sleep'].includes(s))vWant=[Math.ceil(LEVELS.length/5)+1,0];vNext()}")
+r("vFor(a);else vNext();","vFor(a);else{if(['clinic','castle','garden','closet','gala','dress','tale','park','slide','caro','rain','mole','track','worm','toss','sleep'].includes(s))vWant=[Math.ceil(LEVELS.length/5)+1,0];vNext()}")
 # a finger that went down during a transition (or on the previous screen) must not count as a tap on the new one
 r("Object.assign(ptr,{x,y,down:true,id,t:0,mv:0,","Object.assign(ptr,{x,y,down:true,sc:tr?'':scene,id,t:0,mv:0,")
 r("btnGo(k);return}if(tr)return;if(SCN[scene]&&SCN[scene].up)","btnGo(k);return}if(tr||ptr.sc!==scene)return;if(SCN[scene]&&SCN[scene].up)")

@@ -1,8 +1,8 @@
-# the second page of the park: ice cream rain, moles, train track, caterpillar. every game is tapped along the finger, dragged along the finger, left alone, hammered at random, pressed long by a
-# finger that wobbles, and (caterpillar) pinched with two fingers; also the menu with its two pages, a new player, and the visit between two levels.   tbooth.py [L|P|LP] [rain,mole,track,worm,menu]
-import json,os,random,socket,subprocess,sys,time
+# the second page of the park: ice cream rain, moles, throwing booth, train track, caterpillar. every game is tapped along the finger, dragged along the finger, left alone, hammered at random, pressed long by a
+# finger that wobbles, and (caterpillar) pinched with two fingers; also the menu with its two pages, a new player, and the visit between two levels.   the throwing booth is also flicked at random angles, played by touching the targets, and dragged the wrong way.   tbooth.py [L|P|LP] [rain,mole,toss,track,worm,menu]
+import json,math,os,random,socket,subprocess,sys,time
 from playwright.sync_api import sync_playwright
-PORT=int(os.environ.get('PORT','8123'));which=sys.argv[1] if len(sys.argv)>1 else 'LP';GM=(sys.argv[2] if len(sys.argv)>2 else 'menu,rain,mole,track,worm').split(',');HOW=os.environ.get('HOW','tap,drag,slow,alone,wild,pinch').split(',');bad=[];random.seed(5)
+PORT=int(os.environ.get('PORT','8123'));which=sys.argv[1] if len(sys.argv)>1 else 'LP';GM=(sys.argv[2] if len(sys.argv)>2 else 'menu,rain,mole,toss,track,worm').split(',');HOW=os.environ.get('HOW','tap,drag,slow,alone,wild,pinch,flick,target,side').split(',');bad=[];random.seed(5)
 s=open('game/index.html').read();k="const hot=window.claude";assert k in s;fn='_tb%s.html'%which;open('game/'+fn,'w').write(s.replace(k,"window.__ev=q=>eval(q);\n"+k,1))
 with socket.socket() as q:
     if q.connect_ex(('localhost',PORT)):subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'-d','game'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
@@ -25,6 +25,16 @@ with sync_playwright() as p:
             while ev("T")-t0<lim and not E and not ev(end):
                 if how=='alone':g.wait_for_timeout(200);continue
                 if how=='wild':x,y=random.uniform(130,w),random.uniform(110,h);g.mouse.move(x,y);g.mouse.down();g.mouse.move(x+random.uniform(-90,90),y+random.uniform(-60,60),steps=2);g.mouse.up();g.wait_for_timeout(50);continue
+                if how in('flick','side'):
+                    # the throwing booth: a quick stroke upwards from any ball, up to 30 degrees off; or a drag to the side or down
+                    c=json.loads(ev("(()=>{const G=SCN.toss.geo(),i=Math.floor(rnd()*5);return JSON.stringify([SCN.toss.bx(i),G.by])})()"));a=random.uniform(-.52,.52);r=random.uniform(110,240);dx,dy=(r*math.sin(a),-r*math.cos(a)) if how=='flick' else (random.uniform(-150,150),random.uniform(4,40))
+                    x,y=c[0]+random.uniform(-26,26),c[1]+random.uniform(-26,26);g.mouse.move(x,y);g.mouse.down()
+                    for i in range(1,5):g.mouse.move(x+dx*i/4,y+dy*i/4);g.wait_for_timeout(10)
+                    g.mouse.up();g.wait_for_timeout(int(700/spd));continue
+                if how=='target':
+                    c=json.loads(ev("(()=>{const t=SCN.toss.live()[0];return JSON.stringify(t?SCN.toss.tp(t):null)})()"))
+                    if c:g.mouse.click(c[0]+random.uniform(-30,30),c[1]+random.uniform(-30,30))
+                    g.wait_for_timeout(int(500/spd));continue
                 q=hint();n+=1
                 if not q:g.wait_for_timeout(90);continue
                 if not(-3<=q[0]<=w+3 and -3<=q[1]<=h+3):off=q[:2]
@@ -54,16 +64,23 @@ with sync_playwright() as p:
             g.mouse.click(ax[1][0],ax[1][1]);g.wait_for_timeout(900);ok('menu: arrow goes back',ev("D.pg")==0)
             for a,c,pg in((.75,.35,1),(.35,.75,0)):
                 g.mouse.move(w*a,h*.55);g.mouse.down();g.mouse.move(w*c,h*.56,steps=8);g.mouse.up();g.wait_for_timeout(900);ok('menu: swipe to page %d'%(pg+1),ev("D.pg")==pg and ev("scene")=='park' and ev("D.sel===undefined"))
-            for i,n in enumerate(('rain','mole','track','worm')):
+            ok('menu: the arrow back touches no stand',all(((s[0]-ax[1][0])**2+(s[1]-ax[1][1])**2)**.5>ax[1][2]+s[2]*.80 for s in ax[2]));
+            for i,n in enumerate(('rain','mole','toss','track','worm')):
                 ev("(()=>{PG2=0;return 0})()");start('park',spd=1);ready('park');g.mouse.click(ax[0][0],ax[0][1]);g.wait_for_timeout(700);g.mouse.click(ax[2][i][0]+20,ax[2][i][1]+10);[g.wait_for_timeout(200) for _ in range(40) if ev("scene")!=n];ok('menu: opens '+n,ev("scene")==n,ev("scene"));[g.wait_for_timeout(80) for _ in range(60) if ev('!!tr')]
                 q=json.loads(ev("JSON.stringify(btns())"));ok(n+': only the way home in the corner',[x[0] for x in q]==['home']);g.mouse.click(q[0][1],q[0][2]);[g.wait_for_timeout(200) for _ in range(40) if ev("scene")!='home'];ok(n+': the house goes home',ev("scene")=='home',ev("scene"))
             start('park',spd=1);ready('park');g.wait_for_timeout(300);ok('menu: comes back to the page she used last',ev("D.pg")==1);g.mouse.click(ax[1][0],ax[1][1]);g.wait_for_timeout(900);g.mouse.click(sp[4][0],sp[4][1]);[g.wait_for_timeout(200) for _ in range(40) if ev("scene")!='slide'];ok('menu: the first page still works',ev("scene")=='slide',ev("scene"))
-        LIM=dict(rain=dict(tap=130,drag=130,slow=130,alone=170,wild=170),mole=dict(tap=90,drag=90,slow=100,alone=240,wild=170),track=dict(tap=130,drag=90,slow=140,alone=200,wild=260),worm=dict(tap=90,drag=110,slow=110,alone=190,wild=170,pinch=110))
-        for n in('rain','mole','track','worm'):
+        LIM=dict(rain=dict(tap=130,drag=130,slow=130,alone=170,wild=170),mole=dict(tap=90,drag=90,slow=100,alone=240,wild=170),track=dict(tap=130,drag=90,slow=140,alone=200,wild=260),worm=dict(tap=90,drag=110,slow=110,alone=190,wild=170,pinch=110),toss=dict(tap=120,drag=120,slow=130,alone=190,wild=190,flick=130,target=120,side=130))
+        for n in('rain','mole','toss','track','worm'):
             if n not in GM:continue
+            if n=='toss':
+                start(n,spd=1);q=json.loads(ev("(()=>{const G=SCN.toss.geo();return JSON.stringify([H-G.by,SCN.toss.bx(1)-SCN.toss.bx(0),G.bs*92,W-SCN.toss.bx(4)])})()"));ok('toss: the balls lie away from the lower edge (cm)',q[0]/64>=2.5,round(q[0]/64,1));ok('toss: room for a small finger on every ball',min(q[1],q[3]*2)>=116,[round(x) for x in q])
+                ev("(()=>{window.TH=[0,0];for(const[k,i]of[['fling',0],['miss',1]]){const f=SCN.toss[k];SCN.toss[k]=function(...a){window.TH[i]++;return f.apply(SCN.toss,a)}}return 0})()")
             for how in HOW:
                 if how not in LIM[n]:continue
                 sp=6 if how=='alone' else 2 if how in('drag','pinch') else 3;start(n,spd=sp);g.wait_for_timeout(150);t,off=play(how,"scene==='%s'&&(D.rd||0)>=1||!!D.out"%n,LIM[n][how],sp);ok(f'{n}: {how}',ev("!!D.out||(D.rd||0)>=1") and not off,f'{t} s'+(f' finger off the screen {off}' if off else ''))
+                if n=='toss':
+                    q=json.loads(ev("JSON.stringify(window.TH)"));ev("(()=>{window.TH=[0,0];return 0})()")
+                    if how=='flick':ok('toss: even a blind flick mostly hits',q[0]>=.58*(q[0]+q[1]),f'{q[0]} hit, {q[1]} missed')
                 if how=='tap':
                     t0=ev("T")
                     while ev("(D.rd||0)")<1 and ev("T")-t0<14:g.wait_for_timeout(80)
