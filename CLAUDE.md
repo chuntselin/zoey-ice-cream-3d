@@ -26,7 +26,7 @@ python3 core.py && python3 build.py   # 改完程式後建置，產生 game/inde
 | `relief.js` | 會變形、沒辦法先算圖的東西（做到一半的冰、其他島的機器）：每一格用剪影補亮補暗 |
 | `puff.js`、`toy.js`、`bake.py` | 一百隻動物的光圖：動物還是程式畫的，亮暗和反光用 `bake.py` 先算好（改了動物的樣子要重跑 `python3 bake.py 名字`） |
 | `pics/`、`font/` | 算好的圖和尺寸表 `pics.json`；圓體字（Huninn，SIL OFL），多了新字要重跑 `font/mkfont.py` |
-| `art3d/sets/` | 算出 `pics/` 的 Blender 程式：`scenes3d.py more1-3.py` 是 87 個場景，`dio_*.py` 是玩具、房間、工具（`dio_a1gather.py` 採食材、`dio_b1play.py` 遊樂園、船、火車、睡房）；`picweb.py` 轉成 webp |
+| `art3d/sets/` | 算出 `pics/` 的 Blender 程式：`scenes3d.py more1-3.py` 是 87 個場景，`dio_*.py` 是玩具、房間、工具（`dio_a1gather.py` 採食材、`dio_b1play.py` 遊樂園、船、火車、睡房，`dio_c1booth.py` 四個手指遊戲）；`picweb.py` 轉成 webp |
 | `soft.js` | 霧面公仔的畫法：換掉 `el rr pa st ln blob eye mouth paws`，所有動物、冰品、機器、風景一起變，不用算圖。黑框自動改成同色系的淡線 |
 | `puppet.js` | 小羽、爸爸、媽媽：頭、辮子、身體、手、腳是分開的圖，動作由程式轉；眼睛和嘴巴由程式畫 |
 | `art3d/zoey.py`、`toy.py` | 用 Blender 算那些圖，產生 `game/zoey.js`（要 `pip install bpy cairocffi scikit-image`）。`zoey.py gown` 只重算一組 |
@@ -46,7 +46,8 @@ python3 core.py && python3 build.py   # 改完程式後建置，產生 game/inde
 | `road.js` | 路上的八種小事件：`ROAD[事件]`，輪流規則在 `roadOf()` |
 | `gather.js` | 先採食材再做冰：`GATH[關]`、`GA[種類]`。這三個檔用 `tplay2.py LP all` 測，`tplay2.py LP sheet` 出圖 |
 | `gather2.js` | 其他十七座島的採食材，七種玩法：採、搖樹、敲開、挖和撈、動物給的、踩葡萄、拔起來。只有 3D 圖，圖載不到就直接去廚房。它的中文和英文由 `split.py` 放進那座島的錄音檔。用 `tgath.py` 測 |
-| `play.js` | 遊樂園的溜滑梯、旋轉木馬和六格選單。過關後也會路過：單數的島用這兩個，雙數的島還是泡泡和爆米花（`afterClear`） |
+| `play.js` | 遊樂園的溜滑梯、旋轉木馬和六格選單（第一頁） |
+| `play2.js` | 遊樂園第二頁的四個手指遊戲：冰淇淋雨（左右拖）、躲貓貓（點）、鋪鐵軌（沿著點點畫）、毛毛蟲（兩指捏，一指拖和連點也可以）。`FGT` 記住螢幕上每一根手指。鐵軌的形狀是 `TRD`。過關後也會路過，四座島輪一次（`princess.js` 的 `WAY`）：泡泡和爆米花、溜滑梯和木馬、冰淇淋雨和躲貓貓、鐵軌和毛毛蟲。圖在 `dio_c1booth.py`，用 `tbooth.py LP` 測 |
 | `travel.js` | 去下一座島：彩虹橋、坐船、坐火車輪流（`tripOf`）。回家（`home`）固定走彩虹橋 |
 | `sleep.js` | 晚安模式：首頁的月亮進去，蓋被子、關燈、點星星、慢慢變暗。這三個檔用 `tfun.py` 測 |
 
@@ -97,7 +98,7 @@ GitHub Pages 讀的是 `gh-pages` 分支，內容等於 `docs/`，只由 `releas
 
 ## 測試
 
-看畫面用 `look.py out.jpg L home,walk:0,make:3:2`（`場景:關卡:秒數:衣服`）、`lookan.py` 全部動物、`lookdish.py` 全部冰品、`lookcl.py` 看診每一步。`tband.py` 音樂和主題曲、`tsnd.py` 叫聲和環境聲、`tride.py` 救護車和號碼牌、`tside.py` 新舊兩版互不影響、`tcost.py` 看每一格要畫多久、`tcanv.py` 每一格不能開新的畫布（會讓 iPad 發燙變慢；動物會變形的姿勢用 `toy.js` 的 `liveOf` 記住畫好的）、`tclin2.py` 看診、`tplay2.py` 三輪與路上的事、`tgath.py` 二十座島的採食材、`tfun.py` 遊樂園、坐船坐火車、晚安模式。
+看畫面用 `look.py out.jpg L home,walk:0,make:3:2`（`場景:關卡:秒數:衣服`）、`lookan.py` 全部動物、`lookdish.py` 全部冰品、`lookcl.py` 看診每一步。`tband.py` 音樂和主題曲、`tsnd.py` 叫聲和環境聲、`tride.py` 救護車和號碼牌、`tside.py` 新舊兩版互不影響、`tcost.py` 看每一格要畫多久、`tcanv.py` 每一格不能開新的畫布（會讓 iPad 發燙變慢；動物會變形的姿勢用 `toy.js` 的 `liveOf` 記住畫好的）、`tclin2.py` 看診、`tplay2.py` 三輪與路上的事、`tgath.py` 二十座島的採食材、`tfun.py` 遊樂園、坐船坐火車、晚安模式、`tbooth.py` 四個手指遊戲（點、拖、兩指捏、又慢又會晃、都不碰、亂點、過關途中、新玩家、選單）。
 
 `saves.py` 舊存檔、`tcode.py` 進度代碼與舊截圖、`tcard.py` 進度卡讀回流程、`ut.py 0 100 L` 逐關、`tslow.py L 0 100` 小孩按很久又會晃的手指逐關（機器太忙時 `ut.py` 會誤判卡住，單獨重跑那幾關再看）、`tall20.py L 0 20` 每座島完整流程、`tmonk3.py L 7 1 6` 亂點、`tweb.py` 離線與更新、`thome.py` 回首頁鈕、`tbar.py` iPad 狀態列會不會蓋到畫面、`trx.py 0` 動物受傷時的動作、`tclip.py` 圖有沒有被切邊、`trot.py LP all` 玩到一半把平板轉方向、`ttouch.py` 小孩的手（手掌、滑開、按鈕大小）和出錯自動復原。`L` 是橫向，`P` 是直向。
 

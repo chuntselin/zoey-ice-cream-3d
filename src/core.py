@@ -210,6 +210,7 @@ r("function eye(x,y,r,o,white=true){if(o.happy){","function eye(x,y,r,o,white=tr
 r("else{g.beginPath();g.moveTo(x-w*.8,y);g.quadraticCurveTo(x,y+w*.8,x+w*.8,y);st(INK,2.6)}}","else if(o.sad){g.beginPath();g.moveTo(x-w*.66,y+w*.5);g.quadraticCurveTo(x,y-w*.35,x+w*.66,y+w*.5);st(INK,2.6)}else{g.beginPath();g.moveTo(x-w*.8,y);g.quadraticCurveTo(x,y+w*.8,x+w*.8,y);st(INK,2.6)}}")
 r("function animal(k,x,y,s,o={}){","const anD=(k,o)=>{if(k==='bird'&&!o.ec)o.ec='#ffd34d';AN[k](o);if((o.ow||o.mk)&&o.roll===undefined)owDraw(k,o.ow,o.mk||{},o)};\nfunction animal(k,x,y,s,o={}){")
 r("g.translate(0,70);AN[k](o2)}","g.translate(0,70);anD(k,o2)}")
+r("g.fillStyle='rgba(80,45,30,.18)';el(x+dx*s,y+2,46*s*(1-min(.5,hop/160)),9*s);g.fill();","if(!o.air){g.fillStyle='rgba(80,45,30,.18)';el(x+dx*s,y+2,46*s*(1-min(.5,hop/160)),9*s);g.fill()}")   # flying: no shadow under the feet
 r("()=>AN[k](o2),rot,s*sq*sy)}","()=>anD(k,o2),rot,s*sq*sy)}")
 r("if(!o.happy&&!o.blink){el(k*24,-148,15,16)","if(!o.happy&&!o.blink&&!(o.wink&&k*o.wink>0)){el(k*24,-148,15,16)")
 # state
@@ -247,7 +248,7 @@ r("const N=Math.ceil(LEVELS.length/5);let b=vWant","const N=Math.ceil(LEVELS.len
 r("Math.min(b+1,Math.ceil(LEVELS.length/5))];vNext()}","Math.min(b+1,Math.ceil(LEVELS.length/5)),Math.ceil(LEVELS.length/5)+1];vNext()}")
 r("vWant=[];\nwindow.VADD","vWant=[0,Math.ceil(LEVELS.length/5)+1];\nwindow.VADD",False)
 r("get px(){return PX},","get px(){return PX},px0:()=>okPx({}),save,homeFr,waitQ,")
-r("vFor(a);else vNext();","vFor(a);else{if(['clinic','castle','garden','closet','gala','dress','tale','park','slide','caro','sleep'].includes(s))vWant=[Math.ceil(LEVELS.length/5)+1,0];vNext()}")
+r("vFor(a);else vNext();","vFor(a);else{if(['clinic','castle','garden','closet','gala','dress','tale','park','slide','caro','rain','mole','track','worm','sleep'].includes(s))vWant=[Math.ceil(LEVELS.length/5)+1,0];vNext()}")
 # a finger that went down during a transition (or on the previous screen) must not count as a tap on the new one
 r("Object.assign(ptr,{x,y,down:true,id,t:0,mv:0,","Object.assign(ptr,{x,y,down:true,sc:tr?'':scene,id,t:0,mv:0,")
 r("btnGo(k);return}if(tr)return;if(SCN[scene]&&SCN[scene].up)","btnGo(k);return}if(tr||ptr.sc!==scene)return;if(SCN[scene]&&SCN[scene].up)")
