@@ -28,6 +28,7 @@ python3 core.py && python3 build.py   # 改完程式後建置，產生 game/inde
 | `pics/`、`font/` | 算好的圖和尺寸表 `pics.json`；圓體字（Huninn，SIL OFL），多了新字要重跑 `font/mkfont.py` |
 | `art3d/sets/` | 算出 `pics/` 的 Blender 程式：`scenes3d.py more1-3.py` 是 87 個場景，`dio_*.py` 是玩具、房間、工具（`dio_a1gather.py` 採食材、`dio_b1play.py` 遊樂園、船、火車、睡房，`dio_c1booth.py` 四個手指遊戲、`dio_d1toss.py` 丟球攤位）；`picweb.py` 轉成 webp |
 | `soft.js` | 霧面公仔的畫法：換掉 `el rr pa st ln blob eye mouth paws`，所有動物、冰品、機器、風景一起變，不用算圖。黑框自動改成同色系的淡線 |
+| `mini.py` | 地圖上路旁的小攤位（這一關後面會玩到哪個遊戲）：把遊樂園選單的攤位連動物一起縮小，存成 `pics/p_ms_*.webp`。攤位的圖或動物改了要重跑，再 `build.py`；位置由 `map.js` 的 `bonusAt()` 自己找空位 |
 | `puppet.js` | 小羽、爸爸、媽媽：頭、辮子、身體、手、腳是分開的圖，動作由程式轉；眼睛和嘴巴由程式畫 |
 | `art3d/zoey.py`、`toy.py` | 用 Blender 算那些圖，產生 `game/zoey.js`（要 `pip install bpy cairocffi scikit-image`）。`zoey.py gown` 只重算一組 |
 | `band.js`、`sound/` | 首頁主題曲、城堡、診所、舞會、夜晚的音樂，過關等短曲；載不到就放原本的兒歌。打開遊戲後首頁先放有人唱的 `m_song`，唱完一遍無縫接純音樂 `m_theme`；玩完一座島放 `m_songend`。`songT()` 是唱到第幾秒，標題的字和愛心照它跳 |
@@ -86,7 +87,7 @@ GitHub Pages 讀的是 `gh-pages` 分支，內容等於 `docs/`，只由 `releas
 
 - 玩家兩歲：沒有失敗、按鈕越少越好、手指直接操作；每個動作也能用連點完成；新動作要有手指教學
 - 小孩要點的東西，摸得到的範圍至少 2 公分（iPad mini 約 128 點），點在旁邊就算最近的那一個；只有給大人的按鈕（進度卡、全螢幕）維持小顆
-- 兩歲小孩一按就是半秒以上，手指還會晃：不能用「按多久」來分是點還是拖，放開時還沒做到事的工具要自己去做
+- 兩歲小孩一按就是半秒以上，手指還會晃：不能用「按多久」來分是點還是拖，放開時還沒做到事的工具要自己去做；也不能用「總共動了多少」來分是點還是滑，要看放開的地方離按下去的地方多遠（`map.js` 的 `slid()`）
 - 手掌壓在螢幕上不能打斷拖曳；畫面出錯要自己回首頁，不能卡住
 - 旁白會講完，點出來的英文排在後面；不要直接播放聲音繞過 `say()`、`en()`
 - 能點的東西都用女聲說英文；旁白是台灣國語，會用喔、囉、耶
@@ -101,7 +102,7 @@ GitHub Pages 讀的是 `gh-pages` 分支，內容等於 `docs/`，只由 `releas
 
 看畫面用 `look.py out.jpg L home,walk:0,make:3:2`（`場景:關卡:秒數:衣服`）、`lookan.py` 全部動物、`lookdish.py` 全部冰品、`lookcl.py` 看診每一步。`tband.py` 音樂和主題曲、`tsnd.py` 叫聲和環境聲、`tride.py` 救護車和號碼牌、`tside.py` 新舊兩版互不影響、`tcost.py` 看每一格要畫多久、`tcanv.py` 每一格不能開新的畫布（會讓 iPad 發燙變慢；動物會變形的姿勢用 `toy.js` 的 `liveOf` 記住畫好的）、`tclin2.py` 看診、`tplay2.py` 三輪與路上的事、`tgath.py` 二十座島的採食材、`tfun.py` 遊樂園、坐船坐火車、晚安模式、`tbooth.py` 遊樂園第二頁的遊戲（點、拖、兩指捏、往上甩、又慢又會晃、都不碰、亂點、過關途中、新玩家、選單）。
 
-`saves.py` 舊存檔、`tcode.py` 進度代碼與舊截圖、`tcard.py` 進度卡讀回流程、`ut.py 0 100 L` 逐關、`tslow.py L 0 100` 小孩按很久又會晃的手指逐關（機器太忙時 `ut.py` 會誤判卡住，單獨重跑那幾關再看）、`tall20.py L 0 20` 每座島完整流程、`tmonk3.py L 7 1 6` 亂點、`tweb.py` 離線與更新、`thome.py` 回首頁鈕、`tbar.py` iPad 狀態列會不會蓋到畫面、`trx.py 0` 動物受傷時的動作、`tclip.py` 圖有沒有被切邊、`trot.py LP all` 玩到一半把平板轉方向、`ttouch.py` 小孩的手（手掌、滑開、按鈕大小）和出錯自動復原。`L` 是橫向，`P` 是直向。
+`saves.py` 舊存檔、`tcode.py` 進度代碼與舊截圖、`tcard.py` 進度卡讀回流程、`ut.py 0 100 L` 逐關、`tslow.py L 0 100` 小孩按很久又會晃的手指逐關（機器太忙時 `ut.py` 會誤判卡住，單獨重跑那幾關再看）、`tall20.py L 0 20` 每座島完整流程、`tmonk3.py L 7 1 6` 亂點、`tweb.py` 離線與更新、`thome.py` 回首頁鈕、`tbar.py` iPad 狀態列會不會蓋到畫面、`trx.py 0` 動物受傷時的動作、`tclip.py` 圖有沒有被切邊、`trot.py LP all` 玩到一半把平板轉方向、`ttouch.py` 小孩的手（手掌、滑開、按很久、手指晃、按鈕大小）和出錯自動復原、`twob.py` 每個選單都用會晃的手指按一次。`L` 是橫向，`P` 是直向。
 
 ## 錄音
 

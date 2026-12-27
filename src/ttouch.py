@@ -50,6 +50,22 @@ with sync_playwright() as p:
         ev("(()=>{done=39;PX=okPx({v:2,t:2,own:{7:[0]},rd:{7:1},run:{7:{w:1,f:[1,1,1,1,0],c:[1,0,0,0,0]}},lr:7,h:LEVELS.map((l,i)=>i).slice(0,39)});enter('map');return 0})()");Q=[]
         for k in range(5):ev(f"(()=>{{roundSign.x0=9999;D.st2=undefined;D.v=0;D.sc=NODE({35+k})[0];return 0}})()");time.sleep(.15);Q.append(ev("(()=>{const h=btns()[0];return [roundSign.x0-h[1]-h[3],roundSign.y0,h[2]+h[3]]})()"))
         ok('stars beside the home button, not behind it',all(a>=0 or y>=b or y<-60 for a,y,b in Q),Q)
+        # a small finger presses for half a second and wobbles: on the map, in the garden and on the row of islands that is still a tap
+        def wob(x,y):
+            dn(1,x,y)
+            for k in range(6):mv(1,x+(-1)**k*(9-k%3*2),y+(k%2*2-1)*(7-k%4),3,.02);time.sleep(.03)
+            upp(1);time.sleep(.15)
+        for nm2,q in(('cart',"homeSpots()[0]"),('castle',"homeSpots()[1]"),('park',"homeSpots()[2]"),('clinic',"(c=>[c.x,c.y-90*c.k])(clinXY())"),('moon',"moonXY()")):
+            for long in(0,1):
+                ev("(()=>{done=39;SV.cur=null;tr=null;enter('home');return 0})()");time.sleep(.5);x,y=ev(q)[:2]
+                if long:dn(1,x,y);time.sleep(1.7);upp(1)
+                else:wob(x,y)
+                till("scene!='home'",5);ok(f'home, {nm2}: '+('a press of two seconds' if long else 'a wobbling finger')+' goes there',ev("scene")!='home' and not ev("mute"),ev("[scene,mute]"))
+                till("!tr",5)
+        ev("(()=>{tr=null;enter('home');return 0})()");time.sleep(.5);dn(1,w/2,h*.12);time.sleep(1.6);upp(1);time.sleep(.2);ok('a long press on the title still turns the sound off',ev("mute") and ev("scene")=='home');ev("(()=>{mute=false;return 0})()")
+        ev("(()=>{done=39;PX=okPx({v:2,t:2,own:{},rd:{},h:LEVELS.map((l,i)=>i).slice(0,39)});SV.cur=null;enter('map');return 0})()");time.sleep(.5);x,y=ev("mXY(...NODE(D.cur))");wob(x+6,y+6);ok('map: a wobbling finger opens the level',ev("!!(D.card&&D.card.i===D.cur)"))
+        ev("(()=>{enter('garden',{b:2});return 0})()");time.sleep(.6);x,y,z=ev("SCN.garden.pos(1)");wob(x,y-90*z);ok('garden: a wobbling finger greets the animal',ev("D.fx[11]!==undefined"),ev("JSON.stringify(D.fx)"))
+        ev("(()=>{enter('garden',{b:2});return 0})()");time.sleep(.6);x=ev("(3-ST.x+.5)*W/stN()");wob(x,h-40);time.sleep(.2);ok('island row: a wobbling finger chooses the island',ev("D.b")==3,ev("D.b"))
         # sizes in millimetres on an iPad mini
         mm=lambda v:round(v/6.417,1);S={'home button touch':2*1.45*ev("btnR()"),'strip cell':ev("W/stN()"),'closet arrow touch':2*1.4*ev("SCN.closet.arrow(1)[2]"),'garden arrow touch':2*1.4*ev("SCN.garden.arrow(1)[2]")};print('   mm:',{k:mm(v) for k,v in S.items()},'smallest closet cell',ev("Math.min(...SCN.closet.geo().A.map(a=>Math.min(a[4],a[5])))/6.417"));ok('all at least 2 cm',all(mm(v)>=20 for v in S.values()),S);ok('closet cells at least 1.4 cm',ev("Math.min(...SCN.closet.geo().A.map(a=>Math.min(a[4],a[5])))/6.417")>13.9)
         # a scene that fails to draw: back home, progress kept, still running

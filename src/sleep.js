@@ -48,6 +48,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&scene==='
 /* 首頁的月亮 */
 function moonDraw(){const[x,y,r]=moonXY(),h=new Date().getHours(),nt=h>=19||h<6,b=D.sel===7?back(cl(D.st*4))*.16:0,e=g.createRadialGradient(x,y,r*.4,x,y,r*(nt?2.0:1.5));e.addColorStop(0,'rgba(255,244,190,'+(nt?.85:.5)+')');e.addColorStop(1,'rgba(255,244,190,0)');g.fillStyle=e;g.fillRect(x-r*2,y-r*2,r*4,r*4);at(x,y,1+b,()=>{if(!pic3('moonb',0,r*.06,r*1.62)){el(0,0,r*.8,r*.8,'#ffd96a');el(r*.3,-r*.1,r*.62,r*.62,'#bfe3f5')}},sin(T*1.1)*.07)}
 const onMoon=()=>{const[x,y,r]=moonXY();return Math.hypot(ptr.x-x,ptr.y-y)<max(64,r*1.32)};
-{const d0=homeDraw;homeDraw=function(dt){d0(dt);if(D&&scene==='home')moonDraw()};const u0=homeUp;homeUp=function(){if(!tr&&D.sel===undefined&&hold<1.2&&onMoon()){hold=0;D.sel=7;D.st=0;S.bell();const[x,y]=moonXY();party(x,y,14);nen('moonw');later(.9,()=>go('sleep'));return}return u0()}}
+{const d0=homeDraw;homeDraw=function(dt){d0(dt);if(D&&scene==='home')moonDraw()};const u0=homeUp;homeUp=function(){if(!tr&&D.sel===undefined&&hold<500&&onMoon()){hold=0;D.sel=7;D.st=0;S.bell();const[x,y]=moonXY();party(x,y,14);nen('moonw');later(.9,()=>go('sleep'));return}return u0()}}
 /* 畫圖那一行叫的時候沒有帶著自己，先綁好 */
 for(const k of['slide','caro','sleep'])SCN[k].draw=SCN[k].draw.bind(SCN[k]);

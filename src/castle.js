@@ -38,7 +38,7 @@ function homeDraw(dt){const s=wS(),y=port?H*.6:H*.74,q=homeSpots(),ball=ballOf()
 const homeBtnHint=P=>{const b=btns()[0];return b?P(b[1]+10,b[2]+12):null};
 const goStart=()=>PX.nx>=0&&done===(PX.nx+1)*5?go('bridge',PX.nx):go('map');
 const goClinic=lv=>{const c=clinXY();D.sel=3;D.st=0;S.bell();party(c.x,c.y-120*c.k,16);en('clinicw');later(.8,()=>go('clinic',lv===undefined?{}:{lv}))};
-function homeUp(){const h=hold;hold=0;if(h>1.2||tr||D.sel!==undefined)return;if(titleTap())return;
+function homeUp(){const h=hold;hold=0;if(h>500||tr||D.sel!==undefined)return;/* 按再久都算點，只有長按標題（靜音）不算 */if(titleTap())return;
  /* 首頁的朋友：小手指點到附近，就算最近的那一隻 */
  let f=null,fd=1e9;for(const q of homeFr()){const d=Math.hypot(ptr.x-q[1],ptr.y-q[2]+80*q[3]);if(d<fd){fd=d;f=q}}if(f&&fd<max(66*f[3],58)){if(f[4])return goClinic(f[0]);const k=LEVELS[f[0]].a;S.yay();en(k);favUp(k);D.fx[f[0]]=0;party(f[1],f[2]-100*f[3],10);return}
  const c=clinXY();if(abs(ptr.x-c.x)<136*c.k&&ptr.y>c.y-218*c.k)return goClinic();
@@ -72,7 +72,7 @@ SCN.garden={song:'bun',init(a){const l=PX.h.length?PX.h[PX.h.length-1]:max(0,don
  upd(dt){const w=D;w.t+=dt;if(!(ptr.down&&w.dr))w.x=mix(w.x,w.b,1-Math.exp(-8*dt));for(const k in w.fx)if((w.fx[k]+=dt)>3.1)delete w.fx[k]},
  down(){const w=D;w.mv=0;w.dr=0;if(ptr.y>H-stH()-8){w.strip=1;return stDown()}w.strip=0;w.dr=1;w.x0=w.x;w.px0=ptr.x},
  move(dx,dy){const w=D;if(w.strip)return stMove();if(!w.dr)return;w.mv+=Math.hypot(dx,dy);w.x=cl(w.x0-(ptr.x-w.px0)/W,-.35,SCN.garden.N()-.65)},
- up(){const w=D,G=SCN.garden;if(w.strip){w.strip=0;const b=stUp();if(b!==null)G.to(b);return}w.dr=0;if(w.mv>14){const d=w.x-w.x0;G.to(abs(d)>.12?w.b+Math.sign(d):w.b);return}
+ up(){const w=D,G=SCN.garden;if(w.strip){w.strip=0;const b=stUp();if(b!==null)G.to(b);return}w.dr=0;if(slid()){const d=w.x-w.x0;G.to(abs(d)>.12?w.b+Math.sign(d):w.b);return}
   for(const k of[0,1]){const[x,y,r]=G.arrow(k);if((k?w.b<G.N()-1:w.b>0)&&Math.hypot(ptr.x-x,ptr.y-y)<r*1.4){S.pop();return G.to(w.b+(k?1:-1))}}
   let b=-1,bd=1e9;for(let k=0;k<5;k++){const[x,y,z]=G.pos(k),d=Math.hypot(ptr.x-x,ptr.y-y+92*z);if(d<bd){bd=d;b=k}}const lv=w.b*5+b;if(bd>105*G.pos(0)[2]||!LEVELS[lv]){S.note(Math.floor(rnd()*6));return}const k=LEVELS[lv].a;if(got(lv)){if(w.fx[lv]!==undefined&&w.fx[lv]<1)return;S.yay();en(k);favUp(k);w.fx[lv]=0;party(ptr.x,ptr.y-20,10)}else{S.wob();w.wob[lv]=T;en('findit')}},
  hint(P){const w=D;if(w.t>24)return homeBtnHint(P);for(let k=0;k<5;k++){const i=(k+Math.floor(T/3))%5;if(got(w.b*5+i)){const[x,y,z]=SCN.garden.pos(i);return P(x+20*z,y-80*z)}}const[x,y]=SCN.garden.arrow(w.b>0?0:1);return P(x+6,y+8)},

@@ -7,6 +7,11 @@ function taiwanA(){pa('#7fb069',()=>{g.moveTo(-150,0);g.quadraticCurveTo(-90,140
 function italyA(){pa('#e8b06a',()=>{g.moveTo(-120,0);g.lineTo(0,200);g.lineTo(120,0);g.closePath()});st();blob(-64,-18,62,50,'#a5cf8a','#83b368');blob(64,-18,62,50,'#f7a0b2','#e07f94');blob(0,-46,70,56,'#fff6e6','#ecd6b4');at(20,-84,.9,()=>{for(let i=0;i<4;i++){rr(-20+i,-24-i*24,40-i*2,23,4,'#fffaf0');st(INK,2);for(let k=-1;k<2;k++)rr(k*11-3,-19-i*24,6,13,3,'#e2c9a0')}},.14)}
 ISLE[0].art=taiwanA;ISLE[1].art=italyA;
 const MAPN=()=>LEVELS.length,SEG=1010,NODE=i=>{const b=Math.floor(i/5),k=i%5;return[b*SEG+150+k*165,sin(i*1.25+.4)*122+(k%2?26:-26)]};
+/* 關卡中間的小攤位放哪裡：在路旁找一個不會擋到關卡、動物和路線的位置，每一關只找一次 */
+const BNX={},bonusAt=i=>{const key=i+(port?'P':'L');if(BNX[key])return BNX[key];const U=(a,c)=>port?[c,-a]:[a,c*.93],A=NODE(i),B=NODE(i+1),C=[];for(let j=max(0,i-1);j<=i+2&&j<LEVELS.length;j++){const q=U(...NODE(j));C.push([q[0],q[1],62],[q[0]-48,q[1]+8,36],[q[0]+41,q[1]-38,18],[q[0],q[1]+56,24])}
+ for(let k=1;k<9;k++){const t=k/9;C.push([...U(mix(A[0],B[0],t),mix(A[1],B[1],t)+sin(t*PI)*(i%2?-24:24)),5])}
+ let b=null,bs=-1e9;for(const t of[.2,.3,.4,.5,.6,.7,.8])for(const o of[-130,-116,-102,-88,-74,-60,60,74,88,102,116,130]){const p=[mix(A[0],B[0],t),mix(A[1],B[1],t)+o],q=U(...p),m=min(48,Math.min(...C.map(c=>Math.hypot(c[0]-q[0],c[1]-q[1])-c[2])))-abs(o)*.12-(p[1]<(port?-222:-150)||p[1]>(port?222:176)?99:0);if(m>bs){bs=m;b=p}}return BNX[key]=b},
+ bonusOf=i=>i%5===1?WAY[isl(i)%5][0]:i%5===3?WAY[isl(i)%5][1]:i%5===4?'ball':null,BONW={bub:'bubble',corn:'popcorn',slide:'slidew',caro:'carouw',rain:'rainw',mole:'peekw',toss:'throww',track:'trainw',worm:'caterw'};
 const mU=()=>port?W/600:H/600,mXY=(a,c)=>port?[W/2+c*mU(),H*.64-(a-D.sc)*mU()]:[W*.36+(a-D.sc)*mU(),(H-stH())*.615+c*mU()*.93];
 /* ---------- 全螢幕 ----------
  首頁右上角的鈕，按了才進。Safari 的網頁全螢幕往下滑就會退出（蘋果的設計，網頁關不掉），所以不自動重進。
@@ -30,9 +35,11 @@ const ISLI={};function isleIcon(b){if(ISLI[b])return ISLI[b];const c=document.cr
 const mB=()=>Math.ceil(LEVELS.length/5);
 /* 一次只露出幾座島，每一格至少兩公分寬；左右滑會捲動，點一下就去那座島。旁邊露出半座，看得出來還有 */
 const ST={x:0,to:0,cur:-9,sc:'',t:-9,d:null},stN=()=>{let n=W/max(128,min(W,H)*.2);if(n%1<.35)n=Math.floor(n)-.4;return min(mB(),n)},stH=()=>cl(min(W/stN()*.62,H*.13),58,100)+8,inStrip=()=>D.auto===undefined&&ptr.y>H-stH()-8,stMax=()=>max(0,mB()-stN());
-const stDown=()=>{ST.d={x:ST.x,px:ptr.x,m:0}},stMove=()=>{const q=ST.d;if(!q)return;q.m=max(q.m,abs(ptr.x-q.px));if(q.m>14)ST.x=ST.to=cl(q.x-(ptr.x-q.px)*stN()/W,-.3,stMax()+.3)};
+/* 是滑動還是點：看放開的地方離按下去的地方多遠（半公分）。小孩一按就半秒以上，手指一直晃，不能用總共動了多少來算 */
+const slid=()=>Math.hypot(ptr.x-ptr.sx,ptr.y-ptr.sy)>32;
+const stDown=()=>{ST.d={x:ST.x,px:ptr.x,m:0}},stMove=()=>{const q=ST.d;if(!q)return;q.m=max(q.m,abs(ptr.x-q.px));if(q.m>26)ST.x=ST.to=cl(q.x-(ptr.x-q.px)*stN()/W,-.3,stMax()+.3)};
 /* 放開：沒有滑動就回傳點到哪一座島 */
-const stUp=()=>{const q=ST.d;ST.d=null;ST.to=cl(ST.to,0,stMax());if(!q||q.m>14)return null;S.tick();return cl(Math.floor(ptr.x*stN()/W+ST.x),0,mB()-1)};
+const stUp=()=>{const q=ST.d;ST.d=null;ST.to=cl(ST.to,0,stMax());if(!q||q.m>26)return null;S.tick();return cl(Math.floor(ptr.x*stN()/W+ST.x),0,mB()-1)};
 /* 小島列：現在這座島放大並捲到中間，到過或有收集到東西的才亮 */
 function isleStrip(cur,any){const h=stH(),n=mB(),q=W/stN(),k=min(q*.96,h-8),C=cl(cur-(stN()-1)/2,0,stMax());if(ST.sc!==scene||T-ST.t>.4){ST.x=ST.to=C;ST.cur=cur}if(ST.cur!==cur){ST.cur=cur;if(!ST.d)ST.to=C}ST.sc=scene;ST.t=T;ST.x+=(cl(ST.to,-.3,stMax()+.3)-ST.x)*.16;g.fillStyle='rgba(255,250,240,.9)';g.fillRect(0,H-h,W,h);ln([[0,H-h],[W,H-h]],INK,2.5);for(let b=max(0,Math.floor(ST.x));b<min(n,Math.ceil(ST.x+stN()));b++){const x=(b-ST.x+.5)*q,on=b===cur,z=on?1.12:1;if(on)rr(x-q*.48,H-h+3,q*.96,h-5,10,'#ffd98a');g.globalAlpha=any(b)?1:.32;g.drawImage(isleIcon(b),x-k*z/2,H-h/2-k*z/2,k*z,k*z);g.globalAlpha=1}}
 /* 這一輪借的衣服＋五顆星（吃過冰亮星星、治好變愛心）；沒有進行中就列出還有哪些衣服可以拿 */
@@ -50,7 +57,9 @@ SCN.map={song:'twinkle',
  down(){D.strip=0;if(!D.card&&inStrip()){D.strip=1;D.v=0;D.lock=undefined;return stDown()}D.st2=undefined;D.mv=0;D.hold=0;D.v=0;D.lock=undefined;if(D.card)return;const i=SCN.map.at();if(i!==null&&i>done)D.lock=i},
  move(dx,dy){const w=D;if(w.strip)return stMove();w.mv+=Math.hypot(dx,dy);if(w.card||w.auto!==undefined)return;const d=(port?dy:-dx)/mU();w.sc=SCN.map.cam(w.sc+d);w.v=mix(w.v,d*60,.35)},
  at(){for(let i=0;i<LEVELS.length;i++){const q=mXY(...NODE(i));if(Math.hypot(ptr.x-q[0],ptr.y-q[1])<62*mU())return i}return null},
- up(){const w=D;w.lock=undefined;if(w.strip){w.strip=0;const b=stUp();if(b!==null)w.st2=b*SEG+(port?430:470);return}if(w.mv>14||w.card||w.hold>2.5)return;const i=SCN.map.at();if(i===null){if(w.auto!==undefined&&!w.out){w.out=1;SCN.map.open(w.auto)}return}if(i>done){S.wob();en('lockw');puff(ptr.x,ptr.y,8,'#d9d4cc',{v:120});return}w.out=1;party(ptr.x,ptr.y,12);SCN.map.open(i)},
+ /* 點到路旁的小攤位：跳一下，說英文 */
+ bon(){for(let i=1;i<LEVELS.length-1;i++){if(i%5!==1&&i%5!==3)continue;const q=mXY(...bonusAt(i));if(Math.hypot(ptr.x-q[0],ptr.y-q[1])<56*mU())return i}return null},
+ up(){const w=D;w.lock=undefined;if(w.strip){w.strip=0;const b=stUp();if(b!==null)w.st2=b*SEG+(port?430:470);return}if(slid()||w.card||w.hold>2.5)return;const i=SCN.map.at();if(i===null){if(w.auto!==undefined&&!w.out){w.out=1;SCN.map.open(w.auto)}else if(w.auto===undefined){const b=SCN.map.bon();if(b!==null){w.bb={i:b,t:T};S.pop();nen(BONW[bonusOf(b)]);party(ptr.x,ptr.y,8)}}return}if(i>done){S.wob();en('lockw');puff(ptr.x,ptr.y,8,'#d9d4cc',{v:120});return}w.out=1;party(ptr.x,ptr.y,12);SCN.map.open(i)},
  hint(P){if(D.card||D.auto!==undefined)return null;const q=mXY(...NODE(D.cur));return P(q[0]+14*mU(),q[1]+18*mU())},
  draw(dt){const w=D,u=mU(),N=LEVELS.length,B=Math.ceil(N/5);g.fillStyle=lg(0,H,'#8fd6ec','#6fc3e0');g.fillRect(0,0,W,H);
   for(let i=0;i<46;i++){const x=((sr(i)*W*1.2-(port?0:w.sc*u*.5)+sin(T*.7+i)*8)%(W*1.2)+W*1.2)%(W*1.2)-W*.1,y=((sr(i+60)*H*1.1+(port?w.sc*u*.5:0))%(H*1.1)+H*1.1)%(H*1.1);g.beginPath();g.moveTo(x-14*u,y);g.quadraticCurveTo(x-7*u,y-6*u,x,y);g.quadraticCurveTo(x+7*u,y-6*u,x+14*u,y);st('rgba(255,255,255,.5)',2.6*u)}
@@ -69,7 +78,7 @@ SCN.map={song:'twinkle',
    at(q[0],q[1],u*z,()=>{if(c)el(0,0,74+sin(T*4)*5,74+sin(T*4)*5,'rgba(255,240,150,.55)');el(0,6,56,54,'rgba(90,50,30,.3)');el(0,0,56,54,ok?'#fffaf0':'#d5d0ca');st(INK,3.4);el(0,0,48,46,0);st(i<done?'#ffc531':ok?'#f2867c':'#b9b4ae',5);g.globalAlpha=ok?1:.22;g.drawImage(goalIcon(i),-33,-48.6,66,95.7);g.globalAlpha=1;
     if(ok)at(-48,38,.34,()=>{g.translate(0,20);AN[l.a]({look:[0,0],blink:blinkOf(i)});if(PX.run[isl(i)]&&!PX.run[isl(i)].f[i%5])plaster(0,-196,1.9,1,-.3)});else{rr(-13,-6,26,22,6,'#8f8a84');st(INK,2.6);g.beginPath();g.arc(0,-6,9,PI,0);st(INK,5);el(0,4,3.4,3.4,'#fff')}
     if(i<done)for(let k=-1;k<2;k++)at(k*21,58-abs(k)*5,1,()=>{star(13,'#ffc531');st(INK,2)},k*.2);el(41,-38,16,16,ok?'#f2867c':'#a39e98');st(INK,2.6);g.fillStyle='#fff';g.font='19px Huninn,ui-rounded,"SF Pro Rounded",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(i+1,41,-37)});
-   const bonus=i%5===1?'bub':i%5===3?'corn':i%5===4?'ball':null;if(bonus&&i<N-1){const a=NODE(i),b=NODE(i+1),r=mXY(mix(a[0],b[0],.5),mix(a[1],b[1],.5)+(i%2?-66:66));at(r[0],r[1],u*.9,()=>{bonus==='bub'?(bubble(-8,4,17,0),bubble(13,-10,12,1),bubble(9,14,9,2)):bonus==='corn'?cornBox(0,16,.62,'plain',7):balloon(0,-10,.52,i)})}}
+   const bonus=bonusOf(i),tb=w.bb&&w.bb.i===i?T-w.bb.t:9;/* 這一關後面會玩到哪一個：小攤位 ms_* 由 mini.py 做，圖還沒來先畫泡泡、爆米花 */if(bonus&&i<N-1){const r=i%5===4?mXY(mix(NODE(i)[0],NODE(i+1)[0],.5),mix(NODE(i)[1],NODE(i+1)[1],.5)+(i%2?-66:66)):mXY(...bonusAt(i));at(r[0],r[1],u*.9*(tb<.5?1+sin(tb*2*PI)*.2:1),()=>{bonus!=='ball'&&picOn('ms_'+bonus)?pic3('ms_'+bonus,0,34,29):i%5===1?(bubble(-8,4,17,0),bubble(13,-10,12,1),bubble(9,14,9,2)):i%5===3?cornBox(0,16,.62,'plain',7):balloon(0,-10,.52,i)})}}
   {const a=w.auto===undefined?NODE(w.cur):[mix(NODE(w.from)[0],NODE(w.auto)[0],w.q||0),mix(NODE(w.from)[1],NODE(w.auto)[1],w.q||0)],q=mXY(a[0],a[1]),mv=w.auto!==undefined&&w.q>0&&w.q<1,X=q[0]+(port?(NODE(w.auto===undefined?w.cur:w.auto)[1]>40?-128:128):0)*u,Y=q[1]-(port?-34:72)*u-(mv?abs(sin(T*9))*8*u:0);cart(X+44*u,Y,u*.36,{d:T*(mv?160:0),flags:min(5,done)});zoey(X-36*u,Y,u*.36,{push:true,walk:mv?1:0,ph:T*8})}
   // 小島快速列
   if(w.auto===undefined&&!w.card)isleStrip(cl(Math.floor((w.sc+60)/SEG),0,mB()-1),b=>done>=b*5)
