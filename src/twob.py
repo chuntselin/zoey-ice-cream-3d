@@ -36,7 +36,7 @@ with sync_playwright() as p:
             go('castle');x,y,r=ev("homeSpots()[%d].slice(0,3)"%i);wob(x,y);ok('castle '+want,till(f"scene==='{want}'"),ev("scene"))
         for i,want in enumerate(('free','corn','bub','ball','slide','caro')):
             go('park');x,y,r=ev("parkSpots()[%d].slice(0,3)"%i);wob(x,y);ok('park '+want,till(f"scene==='{want}'"),ev("scene"))
-        for i,want in enumerate(('rain','mole','toss','track','worm')):
+        for i,want in enumerate(('rain','mole','toss','track','worm','juice')):
             go('park',pre='D.wp=1');x,y,r=ev("park2Spots()[%d].slice(0,3)"%i);wob(x,y);ok('park 2 '+want,till(f"scene==='{want}'"),ev("scene"))
         go('park');x,y,r=ev("arrXY(0)");wob(x,y);ok('park arrow',till("D.pg===1"))
         go('closet');q0=ev("JSON.stringify(PX.o)");A=ev("SCN.closet.geo().A.map(a=>[a[0],a[1],a[2],a[3]])");a=[z for z in A if z[0]=='d'][1];wob(a[2],a[3]);g.wait_for_timeout(300);ok('closet: a dress',ev("PX.o&&PX.o.d")==a[1],(a,ev("JSON.stringify(PX.o)")))

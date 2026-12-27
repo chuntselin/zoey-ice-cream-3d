@@ -33,7 +33,7 @@ const ballOf=()=>{for(const b in PX.run)if(PX.run[b].c.every(x=>x))return+b;retu
 const got=lv=>WEAR[isl(lv)]?PX.h.includes(lv):lv<done; /* 住進花園了沒 */
 const wearRun=lv=>{const R=runOf(lv);if(R&&R.w>=0){const q=setsOf(isl(lv))[R.w];if(q)PX.o={...q}}};
 /* 過關後路過哪兩個遊戲（第 2 關後、第 4 關後），四座島一輪 */
-const WAY=[['bub','corn'],['slide','caro'],['rain','mole'],['track','worm'],['toss','mole']];
+const WAY=[['bub','corn'],['slide','caro'],['rain','mole'],['track','worm'],['toss','juice']];
 const afterClear=lv=>{const b=isl(lv),R=PX.run[b];if(R){const n=R.f.filter(x=>x).length,k=R.f.findIndex(x=>!x);if(k<0)return go('bridge',{isl:b,home:1});const a=b*5+k;return n===2?go(WAY[b%5][0],a):n===4?go(WAY[b%5][1],a):go('map',{auto:a})}const q=lv%5;q===4?go('party',{isl:b}):q===1?go(WAY[b%5][0],lv+1):q===3?go(WAY[b%5][1],lv+1):go('map',{auto:lv+1})};
 /* 布料花色：畫在白布上的一小塊，再鋪滿裙子 */
 const tileOf=(n,f)=>{const c=document.createElement('canvas');c.width=c.height=n;const o=g;g=c.getContext('2d');f(n);g=o;return c};

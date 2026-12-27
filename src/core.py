@@ -250,7 +250,7 @@ r("vWant=[];\nwindow.VADD","vWant=[0,Math.ceil(LEVELS.length/5)+1];\nwindow.VADD
 r("get px(){return PX},","get px(){return PX},px0:()=>okPx({}),save,homeFr,waitQ,")
 # a long press on the title turns the sound off (for parents). everywhere else on the home page a long press is a tap like any other: small fingers press for a second or two
 r("if(abs(ptr.sy-ty)<H*.12&&ptr.mv<30){mute=!mute;","if(abs(ptr.sy-ty)<H*.12&&abs(ptr.sx-W/2)<W*.33&&ptr.mv<30){hold=999;mute=!mute;")
-r("vFor(a);else vNext();","vFor(a);else{if(['clinic','castle','garden','closet','gala','dress','tale','park','slide','caro','rain','mole','track','worm','toss','sleep'].includes(s))vWant=[Math.ceil(LEVELS.length/5)+1,0];vNext()}")
+r("vFor(a);else vNext();","vFor(a);else{if(['clinic','castle','garden','closet','gala','dress','tale','park','slide','caro','rain','mole','track','worm','toss','juice','sleep'].includes(s))vWant=[Math.ceil(LEVELS.length/5)+1,0];vNext()}")
 # a finger that went down during a transition (or on the previous screen) must not count as a tap on the new one
 r("Object.assign(ptr,{x,y,down:true,id,t:0,mv:0,","Object.assign(ptr,{x,y,down:true,sc:tr?'':scene,id,t:0,mv:0,")
 r("btnGo(k);return}if(tr)return;if(SCN[scene]&&SCN[scene].up)","btnGo(k);return}if(tr||ptr.sc!==scene)return;if(SCN[scene]&&SCN[scene].up)")
@@ -363,4 +363,7 @@ r("m.held||m.fin||ptr.down)return null;const k=c[0]","m.held||m.fin||ptr.down)re
 r("teach=mk&&D.i>=0&&D.teach&&!D.touched,lim=","teach=mk&&!D.pk&&!D.sv&&D.i>=0&&D.teach&&!D.touched,lim=mk&&(D.pk||D.sv)?playLim():scene==='walk'&&D.st==='ev'?roadLim():")
 r("{happy:1,hop:1,...owA(w.lv)});\n for(let i=0;i<3;i++)","{happy:1,hop:1,...owA(w.lv)});roundClear(w,s,y,q);\n for(let i=0;i<3;i++)")
 r("drawPop(goal(w.lv),cx,cy-10*s,","drawPop(roundOf(w.lv)===2?ordGoal(w.lv,orderOf(w.lv)):goal(w.lv),cx,cy-10*s,")
+# the elephant: tusks that show, the mouth beside the trunk, and the trunk stays down when the mouth opens (lifted, it lay over one eye)
+r("pa('#fffaf0',()=>{g.moveTo(k*22,-112);g.quadraticCurveTo(k*36,-96,k*30,-86);g.quadraticCurveTo(k*18,-96,k*13,-108);g.closePath()}),st(INK,2);eye(-24,-150,11.5,o);eye(24,-150,11.5,o);if(o.happy||(o.mouth||0)>.3)mouth(0,-108,15,o);","pa('#fffaf0',()=>{g.moveTo(k*21,-116);g.quadraticCurveTo(k*30,-92,k*43,-99);g.quadraticCurveTo(k*36,-111,k*32,-121);g.closePath()}),st(INK,2);eye(-24,-150,11.5,o);eye(24,-150,11.5,o);mouth(-15,-116,12,o);")
+r("[mix(18,58,u),mix(-76,-184,u)]]:(o.mouth||0)>.3?[[0,-134],[22,-124],[44,-130],[52,-150]]:[[0,-134]","[mix(18,58,u),mix(-76,-184,u)]]:[[0,-134]")
 open('base.html','w').write(s);print(len(s))

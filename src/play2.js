@@ -2,7 +2,7 @@
  冰淇淋雨（rain）、地鼠躲貓貓（mole）、小火車鋪鐵軌（track）、毛毛蟲捏捏走（worm）。圖在 art3d/sets/dio_c1booth.py，用 tbooth.py 測
  都沒有失敗：漏接的球滾去給動物吃；沒點到的等一下再冒出來；線畫歪了，火車在原地等手指回來；毛毛蟲用兩指捏、一指拖、連點都會走
  快慢跟著小孩走：接得到就快一點，漏接就慢下來。位置都記成比例，玩到一半平板轉方向也接得下去
- 過關後也會路過，五座島輪一次（princess.js 的 WAY）：第 3、8、13、18 座島是冰淇淋雨和躲貓貓，第 4、9、14、19 座島是鐵軌和毛毛蟲 */
+ 過關後也會路過，五座島輪一次（princess.js 的 WAY）：第 3、8、13、18 座島是冰淇淋雨和躲貓貓，第 4、9、14、19 座島是鐵軌和毛毛蟲，第 5、10、15、20 座島是丟球（toss.js）和打果汁（juice.js） */
 /* （用變數選的句子寫在這裡，lines2.py 才找得到：say('再接一桶吧！') say('大家都吃到冰淇淋囉！') say('再玩一次躲貓貓！') say('鐵軌鋪好囉！出發！') say('好棒喔！出發！')
  say('火車開得好快喔！好厲害！') say('再鋪一條新的鐵軌！') say('變成蝴蝶囉！好漂亮喔！') say('又有一隻毛毛蟲肚子餓囉！')） */
 const boothEnd=(w,sc,msg,msg2,t=4.6)=>{if(w.out)return;w.out=1;w.oa=w.t;S.yay();party(W/2,H*.4,34);say(msg);later(w.next!==undefined?3.4:t,()=>{if(D!==w||scene!==sc)return;if(w.next!==undefined)return go('map',{auto:w.next});SCN[sc].init(undefined,(w.rd||0)+1);later(.3,()=>say(msg2))})};
@@ -184,11 +184,11 @@ SCN.worm={song:'mary',lim:()=>D&&D.ate?5:1.4,pics:()=>['cat0','cat1','cath','twi
 for(const k of['rain','mole','track','worm'])for(const f of['init','draw','upd','down','move','up','hint'])if(SCN[k][f])SCN[k][f]=SCN[k][f].bind(SCN[k]);
 
 /* ---------- 遊樂園的選單：第二頁 ---------- */
-const PARK2=['rain','mole','toss','track','worm'],PARK2N=['冰淇淋雨','躲貓貓','丟球球','鋪鐵軌','毛毛蟲'],PARK2C=['#f0698c','#8f6fd8','#f0a03c','#4a9fe0','#69b04a'],PARK2P=['st_rain','st_mole','st_toss','st_train','st_worm'];
-const park2Spots=()=>PARK2N.map((n,i)=>port?[W*(i===4?.5:i%2?.735:.265),H*[.215,.525,.835][i>>1],min(W*.18,H*.117),n]:[W*[.235,.51,.785,.37,.65][i],H*(i<3?.315:.775),min(W*.125,H*.172),n]);
+const PARK2=['rain','mole','toss','track','worm','juice'],PARK2N=['冰淇淋雨','躲貓貓','丟球球','鋪鐵軌','毛毛蟲','打果汁'],PARK2C=['#f0698c','#8f6fd8','#f0a03c','#4a9fe0','#69b04a','#f2765e'],PARK2P=['st_rain','st_mole','st_toss','st_train','st_worm','st_juice'];
+const park2Spots=()=>PARK2N.map((n,i)=>port?[W*(i%2?.735:.265),H*[.215,.525,.835][i>>1],min(W*.18,H*.117),n]:[W*[.235,.51,.785][i%3],H*(i<3?.315:.775),min(W*.125,H*.172),n]);
 let PG2=0;
 /* 翻頁的箭頭：第一頁在右邊，第二頁在左邊 */
-const arrXY=p=>{const r=max(50,min(W,H)*.074);return[p?r*1.18:W-r*1.18,H*(port?(p?.835:.370):.545),r]};
+const arrXY=p=>{const r=max(50,min(W,H)*.074);return[p?r*1.18:W-r*1.18,H*(port?.370:.545),r]};
 {const P=SCN.park,i0=P.init,d0=P.draw,u0=P.up,h0=P.hint,ok1=()=>allPic(needOf('park').p.filter(n=>!PARK2P.includes(n)&&n!=='arrw')),ok2=()=>allPic([...PARK2P,'arrw']);
  P.init=function(a){i0.call(this,a);D.pg=0;D.px=0;D.sw=0;D.wp=PG2};/* 回來的時候停在上次玩的那一頁（圖都到齊才翻） */
  const flip=p=>{const w=D;if(w.pg===p||w.sel!==undefined)return;w.pg=PG2=p;w.sw=0;S.pop();hiss(.3,900,.12);if(p&&!w.tl){w.tl=1;say('這裡有新的遊戲喔！')}};
@@ -198,12 +198,13 @@ const arrXY=p=>{const r=max(50,min(W,H)*.074);return[p?r*1.18:W-r*1.18,H*(port?(
    if(i===1){const y=abs(sin(T*1.6))*R*.12;g.save();g.beginPath();g.rect(-R*2,-R*3,R*4,R*3+fy+R*.06);g.clip();animal('mole',-R*.40,fy+R*.30-y,u*.36,{happy:sin(T*1.6)>.3,ask:1});animal('hare',R*.44,fy+R*.30-abs(cos(T*1.3))*R*.12,u*.32,{happy:1});g.restore()}
    if(i===2){zoey(-R*.62,fy+R*.26,u*.32,{cheer:true,happy:true});at(R*.10,fy-R*(.95+.35*abs(sin(T*2.2))),u*.26,()=>ball('berry'))}
    if(i===3)animal(LEVELS[1].a,R*.52,fy+R*.24,u*.32,{happy:1,hop:.8});
-   if(i===4)animal('butter',-R*.10+sin(T*.9)*R*.42,fy-R*.86+sin(T*2.1)*R*.09,u*.26,{happy:1,air:1})},[0,1,2,3,4])};
+   if(i===4)animal('butter',-R*.10+sin(T*.9)*R*.42,fy-R*.86+sin(T*2.1)*R*.09,u*.26,{happy:1,air:1});
+   if(i===5)animal('bear',-R*.66,fy+R*.27,u*.30,{happy:1,hop:.8})},[0,1,2,3,4,5])};
  P.draw=function(dt){const w=D;if(!ok1()||!ok2())return d0.call(this,dt);if(w.wp){w.pg=w.px=1;w.wp=0}const x=w.px*W,s=wS();if(x>.5&&x<W-.5||w.px>=1){/* 翻頁：風景慢慢跟著走，兩頁一起滑 */const y=port?H*.40:H*.52,s1=scenery;let first=1;scenery('garden',60+w.px*420,y,s);scenery=()=>{};try{if(w.px<.999)at(-x,0,1,()=>d0.call(this,dt));at(W-x,0,1,()=>page2(dt))}finally{scenery=s1}}else d0.call(this,dt);
   if(w.sel===undefined){const p=w.pg,[ax,ay,r]=arrXY(p),b=1+abs(sin(T*2.6))*.07,q=1-abs(w.px-w.pg);if(q>.4)at(ax+(p?-1:1)*(sin(T*5.2)*.5+.5)*r*.10,ay,b*q,()=>{g.scale(p?-1:1,1);pic3('arrw',0,0,r*1.72)})}};
  P.move=function(dx,dy){if(D.sel===undefined)D.sw=(D.sw||0)+dx};
  P.up=function(){const w=D;if(w.sel!==undefined)return;if(!ok1()||!ok2())return u0.call(this);const sw=w.sw||0;w.sw=0;const[ax,ay,r]=arrXY(w.pg),da=Math.hypot(ptr.x-ax,ptr.y-ay);
   if(abs(sw)>max(90,W*.12)&&Math.hypot(ptr.x-ptr.sx,ptr.y-ptr.sy)>max(80,W*.10)&&(sw<0)===!w.pg)return flip(w.pg?0:1);
   if(da<max(74,r*1.35))return flip(w.pg?0:1);if(!w.pg)return u0.call(this);
-  const q=park2Spots();let b=0,bd=1e9;q.forEach((c,i)=>{const d=Math.hypot(ptr.x-c[0],ptr.y-c[1])/c[2];if(d<bd){bd=d;b=i}});if(bd>1.5)return;w.sel=b;w.st=0;S.pop();party(q[b][0],q[b][1],16);nen(['rainw','peekw','throww','trainw','caterw'][b],'park');later(.8,()=>go(PARK2[b]))};
- P.hint=function(p){const w=D;if(w.sel!==undefined)return null;if(!ok1()||!ok2())return h0.call(this,p);const n=Math.floor(T/1.7),[ax,ay,r]=arrXY(w.pg);if(!w.pg)return n%4===2?p(ax-r*.1,ay+r*.2):h0.call(this,p);const c=park2Spots()[n%4];return p(c[0]+c[2]*.62,c[1]+c[2]*.1)}}
+  const q=park2Spots();let b=0,bd=1e9;q.forEach((c,i)=>{const d=Math.hypot(ptr.x-c[0],ptr.y-c[1])/c[2];if(d<bd){bd=d;b=i}});if(bd>1.5)return;w.sel=b;w.st=0;S.pop();party(q[b][0],q[b][1],16);nen(['rainw','peekw','throww','trainw','caterw','juicew'][b],'park');later(.8,()=>go(PARK2[b]))};
+ P.hint=function(p){const w=D;if(w.sel!==undefined)return null;if(!ok1()||!ok2())return h0.call(this,p);const n=Math.floor(T/1.7),[ax,ay,r]=arrXY(w.pg);if(!w.pg)return n%4===2?p(ax-r*.1,ay+r*.2):h0.call(this,p);const c=park2Spots()[n%6];return p(c[0]+c[2]*.62,c[1]+c[2]*.1)}}

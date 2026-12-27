@@ -14,7 +14,7 @@ with sync_playwright() as p:
         if ev("allPic(needOf('park').p)"):break
         g.wait_for_timeout(100)
     g.wait_for_timeout(1500);ev("(()=>{D.wp=1;return 0})()");g.wait_for_timeout(1500)
-    for page,i,n in((0,1,'corn'),(0,2,'bub'),(0,4,'slide'),(0,5,'caro'),(1,0,'rain'),(1,1,'mole'),(1,2,'toss'),(1,3,'track'),(1,4,'worm')):
+    for page,i,n in((0,1,'corn'),(0,2,'bub'),(0,4,'slide'),(0,5,'caro'),(1,0,'rain'),(1,1,'mole'),(1,2,'toss'),(1,3,'track'),(1,4,'worm'),(1,5,'juice')):
         # several moments, so that the mole is up and nobody blinks; the best one is where most of the picture is filled
         best=None
         for t in(20.98,21.4,22.2,23.0):

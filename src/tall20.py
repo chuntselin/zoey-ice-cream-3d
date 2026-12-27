@@ -13,7 +13,7 @@ with sync_playwright() as p:
                 # tick this level off as if the ice cream had been made
                 r=t.ev("(()=>{const lv=D.lv;if(isl(lv)!==%d)return -1;if(lv+1>done)done=lv+1;SV.cur=null;SV.last=lv;fedLv(lv);save();enter('clear',{lv,f:'berry'});return lv})()"%b)
                 if r==-1:ok=True;break
-            elif s[0] in('bub','corn','slide','caro','rain','mole','track','worm','toss'):t.ev("go('map',{auto:D.next})");time.sleep(.25)
+            elif s[0] in('bub','corn','slide','caro','rain','mole','track','worm','toss','juice'):t.ev("go('map',{auto:D.next})");time.sleep(.25)
             elif s[0]=='home' and not s[1] and t.ev("D.sel===undefined&&ballOf()<0&&!fullWait()"):
                 if t.ev("PX.rd[%d]||0"%b)>rd and t.ev("PX.nx")<0:ok=True;break
                 x,y=t.ev('homeSpots()[0].slice(0,2)');t.g.mouse.click(x,y);time.sleep(.15)

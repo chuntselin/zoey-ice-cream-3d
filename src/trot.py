@@ -1,4 +1,4 @@
-# the tablet is turned in the middle of a scene: every scene must go on and end, and the finger must point at something on the screen.   trot.py [LP|PL] [gather|play|old|all] ; pictures right after turning -> /tmp/trot_*.jpg
+# the tablet is turned in the middle of a scene: every scene must go on and end, and the finger must point at something on the screen.   trot.py [LP|PL] [gather|play|old|all|name of a scene] ; pictures right after turning -> /tmp/trot_*.jpg
 import io,json,os,random,socket,subprocess,sys,time
 from playwright.sync_api import sync_playwright
 from PIL import Image,ImageDraw
@@ -7,10 +7,11 @@ s=open('game/index.html').read();k="const hot=window.claude";assert k in s;open(
 with socket.socket() as q:
     if q.connect_ex(('localhost',PORT)):subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'-d','game'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 Z={'L':(1133,724),'P':(744,1113)};A,B=Z[way[0]],Z[way[1]]
-L=[]
+L=[];one='' if what in('gather','play','old','all') else what;what='all' if one else what      # or the name of one scene
 if what in('gather','all'):L+=[(f'gather {lv}',f"enter('gather',{lv})","window.GO.length>0",90) for lv in range(0,100,5)]
-if what in('play','all'):L+=[('slide',"enter('slide')","D.n>=5",80),('caro',"enter('caro')","D.lap>=2",80),('rain',"enter('rain')","!!D.out||D.rd>=1",150),('mole',"enter('mole')","!!D.out||D.rd>=1",120),('track',"enter('track')","!!D.out||D.rd>=1",150),('worm',"enter('worm')","!!D.out||D.rd>=1",120),('toss',"enter('toss')","!!D.out||D.rd>=1",150),('boat',"enter('bridge',1)","window.GO.length>0",50),('train',"enter('bridge',2)","window.GO.length>0",50),('rainbow',"enter('bridge',0)","window.GO.length>0",50),('sleep',"enter('sleep')","D.st==='night'",90)]
+if what in('play','all'):L+=[('slide',"enter('slide')","D.n>=5",80),('caro',"enter('caro')","D.lap>=2",80),('rain',"enter('rain')","!!D.out||D.rd>=1",150),('mole',"enter('mole')","!!D.out||D.rd>=1",120),('track',"enter('track')","!!D.out||D.rd>=1",150),('worm',"enter('worm')","!!D.out||D.rd>=1",120),('toss',"enter('toss')","!!D.out||D.rd>=1",150),('juice',"enter('juice')","!!D.out||D.rd>=1",150),('boat',"enter('bridge',1)","window.GO.length>0",50),('train',"enter('bridge',2)","window.GO.length>0",50),('rainbow',"enter('bridge',0)","window.GO.length>0",50),('sleep',"enter('sleep')","D.st==='night'",90)]
 if what in('old','all'):L+=[(f'walk {lv}',f"enter('walk',{lv})","window.GO.length>0",90) for lv in(1,16,33,57)]+[(f'make {lv}',f"enter('make',{lv})","window.GO.length>0||D.win>0",150) for lv in(1,7,13,22,41,66,88)]+[('corn',"enter('corn')","T-window.T0>16",30),('bub',"enter('bub')","T-window.T0>16",30),('ball',"enter('ball')","T-window.T0>16",30),('gala',"enter('gala',0)","window.GO.length>0",120),('dress',"enter('dress',0)","window.GO.length>0",60),('clinic',"enter('clinic',{plan:[planOf(1,'runny')],nurse:-1})","window.GO.length>0",120),('clinic 2',"enter('clinic',{plan:[planOf(3,'tooth')],nurse:-1})","window.GO.length>0",120)]
+if one:L=[x for x in L if x[0]==one];what=one
 with sync_playwright() as p:
     b=p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"]);g=b.new_context(viewport=dict(width=A[0],height=A[1])).new_page();E=[];g.on('pageerror',lambda x:E.append(str(x)[:300]));g.goto(f'http://localhost:{PORT}/_tr.html');g.wait_for_function("window.__ev&&window.__ev('!!GI&&!!DI')",timeout=90000);g.mouse.click(3,A[1]-3);ev=lambda q:g.evaluate("q=>window.__ev(q)",q);P=[]
     ev("(()=>{done=100;PX.h=[...Array(100).keys()];window.GO=[];const g0=go;go=(s,a)=>{window.GO.push([s,a])};return 0})()")
