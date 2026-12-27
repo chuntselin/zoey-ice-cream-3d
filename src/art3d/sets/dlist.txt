@@ -55,6 +55,9 @@ crbb 1.25 16
 crbc 1.3 18
 crbt 1.25 16
 crown 2.2 32
+crtf 1.0 24
+crtn .9 24
+crtv 1.0 24
 curt 1.4 20
 cush 1.3 18
 datb 1.5 24
