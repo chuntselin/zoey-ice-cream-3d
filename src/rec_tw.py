@@ -18,6 +18,10 @@ if 'pack' in sys.argv:
 from zv import *;from asrm import hear,score;from wavinfo import f0s;from speechmos import dnsmos;import scipy.signal as ss
 REF,RO=sf.read('tts/ref_tw.wav');RT='哇！好漂亮喔！我們一起來玩吧！';D='tts/zv/m/sherpa-onnx-zipvoice-distill-fp32-zh-en-emilia'
 W=[t for t in L if not os.path.exists(fn(t))];print('to record',len(W),flush=True)
+sys.path.insert(0,'voice')
+from readings import unseen,show
+U=unseen([spk(t) for t in W])
+if U:show(U);sys.exit('這幾個字的讀音還沒看過，先不錄。跑 python3 voice/readings.py new 看每個破音字念什麼：念錯的改 twg2p.py 的 W，都對了就跑 python3 voice/readings.py ok')
 z=Z([spk(t) for t in W]+[RT],D,'encoder.onnx','decoder.onnx',guid=1.);t0=time.time();bad=[]
 for i,t in enumerate(W):
     s=spk(t);best=None;n=len([1 for c,p in g2p(s) if p])

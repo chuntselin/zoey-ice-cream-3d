@@ -113,6 +113,7 @@ GitHub Pages 讀的是 `gh-pages` 分支，內容等於 `docs/`，只由 `releas
 ```bash
 ./voice-setup.sh                       # 下載模型，約 1.5 GB
 python3 build.py && python3 lines2.py  # 列出所有句子
+python3 voice/readings.py new          # 每個破音字念什麼，自己看一遍：念錯的改 twg2p.py，對了就跑 readings.py ok
 python3 rec_tw.py && python3 qa_tw.py  # 錄新句子並檢查
 python3 voice/ear.py                   # 檢查聲調；要先設 QIXUAN、VOCODER，見 voice/README.md
 python3 voice/retake.py 新句子.json 7   # 有怪的才需要：多錄幾次，留最好的
@@ -120,7 +121,7 @@ python3 rec_tw.py pack                 # 調年輕（voice/young.py），併入 
 python3 rec_en.py                      # extra_en.json 裡的新英文
 ```
 
-- `spk.py` 決定實際念的句子（台灣口語），`twg2p.py` 是教育部讀音
+- `spk.py` 決定實際念的句子（台灣口語），`twg2p.py` 是教育部讀音。繁體字的詞 pypinyin 查不到，會拿每個字的第一個讀音（「睡覺」念成「睡決」、「切」念成「竊」，使用者聽到過），破音字一定要寫進 `twg2p.py` 的 `W`；`rec_tw.py` 遇到沒看過的讀音會停下來。讀音改了用 `voice/renew.py` 重錄
 - 旁白的聲音是使用者選的「3 號，年輕一點」：`voice/young.py`，`mouth=1.06, key=.8`，不要改。他聽得出聲調怪的句子：「好好吃」念成前低後高（像「好好睡覺」）就會覺得斷句奇怪；`voice/ear.py` 量得出來。`zv.py` 的 `said()` 把這兩個「好」都用第三聲交給模型，寫成變調後的二聲加三聲就會念錯，不要改回去
 - `rec_tw.py pack` 需要全部句子的 wav；只補少數幾句時，直接把新句子的 mp3 併進 `data/voice-zh.js`，不要整批重打包
 
