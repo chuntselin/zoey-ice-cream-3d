@@ -1,12 +1,14 @@
-# the third page of the park, the games where she does what she likes: painting, racing.   tfree.py [L|P|LP] [menu,paint,race]
+# the third page of the park, the games where she does what she likes: painting, racing, instruments.   tfree.py [L|P|LP] [menu,paint,race,tune]
 # painting: taps only, strokes, long wobbly presses, two fingers, a resting palm, nobody at all, random taps, changing the picture and coming back, turning the tablet, what is kept after a reload, a full or broken storage, the wardrobe and the home page
 # racing: every car, taps only, following the fruit, long wobbly presses, a resting palm, nobody at all, random taps, turning the tablet, a new player, the finish with three medals and the next race
+# instruments: every key, sliding, all fingers at once, a long wobbly press, shaking, the band playing her notes in her order, tapping the musicians, a resting palm, nobody at all, random taps
 import json,math,os,random,socket,subprocess,sys,time
 from playwright.sync_api import sync_playwright
-PORT=int(os.environ.get('PORT','8123'));which=sys.argv[1] if len(sys.argv)>1 else 'LP';GM=(sys.argv[2] if len(sys.argv)>2 else 'menu,paint,race').split(',');bad=[];random.seed(5)
+PORT=int(os.environ.get('PORT','8123'));which=sys.argv[1] if len(sys.argv)>1 else 'LP';GM=(sys.argv[2] if len(sys.argv)>2 else 'menu,paint,race,tune').split(',');bad=[];random.seed(5)
 s=open('game/index.html').read();k="const hot=window.claude";assert k in s;fn='_tf%s.html'%which;open('game/'+fn,'w').write(s.replace(k,"window.__ev=q=>eval(q);\n"+k,1))
 with socket.socket() as q:
     if q.connect_ex(('localhost',PORT)):subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'-d','game'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
+TN_=('xylo','drum','harp','shak')
 PRE="(()=>{done=100;PX.h=[...Array(100).keys()];window.GO=[];const g0=go;go=(s,a)=>{window.GO.push([s,a&&a.auto!==undefined?a.auto:a]);if(!window.STAY)g0(s,a)};window.SAID=[];const e0=en,s0=say;en=(k,g)=>{window.SAID.push(k);return e0(k,g)};say=t=>{window.SAID.push(t);return s0(t)};return 0})()"
 with sync_playwright() as p:
     b=p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
@@ -161,6 +163,47 @@ with sync_playwright() as p:
             # a new player: one island, no friends yet, nothing painted
             r=go_(0,dn=0);g.wait_for_timeout(600);ok('race: a new player can race too',r and ev("D.st==='go'&&D.rv.length===2&&D.is.join()==='0,1,2'"),J("[D.is,D.an]"))
             miss=J("(()=>{const M=[...Object.values(RCS).map(q=>q.e),'racew','gow','n1','n2','n3','beepw','winw','wheew','splashw','fasterw',...RCF.map(k=>k==='orangef'?'orange':k)].filter(k=>!VOICE[k]);return M})()");ok('race: every word is recorded',not miss,miss)
+        if 'tune' in GM:
+            KEY=lambda n:J("(()=>{const w=D,G=SCN.tune.geo(),n=%d;if(w.i===0)return[G.xy.x0+n*G.xy.dx,G.xy.y-G.xy.k];if(w.i===1){const d=G.dr[n];return[d[0],d[1]-[.95,.8,1.55][n]*d[2]]}if(w.i===2){const q=SCN.tune.str(n,G);return[q[0],(q[1]+q[2])/2]}const d=G.mr[n];return[d[0],d[1]-d[2]*.9]})()"%n)
+            def ins(i,spd=1):
+                start('tune');until("D.t>.9&&allPic(SCN.tune.pics())",9)
+                if i:x,y,r=J(f"SCN.tune.icon({i})");g.mouse.click(x+random.uniform(-30,30),y+random.uniform(-30,30));g.wait_for_timeout(500)
+                ev("(()=>{D.rec=[];SPD=%d;return 0})()"%spd)
+            NB=8 if o=='L' else 5
+            ins(0);q=J("[0,1,2,3].map(i=>SCN.tune.icon(i))");ok('tune: the four buttons are far enough apart and on the screen',all(q[i+1][0]-q[i][0]>=128*ev("wS()")*.98 for i in range(3)) and all(a[0]-a[2]>0 and a[0]+a[2]<w for a in q));hb=J("btns()");ok('tune: no button lies under the home button',all(math.hypot(a[0]-hb[0][1],a[1]-hb[0][2])>a[2]+hb[0][3]-2 for a in q))
+            a,b1=KEY(0),KEY(1);ok('tune: a bar is wide enough for a small finger',b1[0]-a[0]>=128,round(b1[0]-a[0]));r=[]
+            for i,k in enumerate(('xylow','drumw','harpw','shakw')):
+                ins(i);r.append(ev("D.i")==i and (i==0 or k in J("window.SAID")))
+            ok('tune: every instrument can be chosen and says its name',all(r),r)
+            # tap every key
+            for i,n in enumerate((NB,3,8,2)):
+                ins(i);[(g.mouse.click(*[c+random.uniform(-22,22) for c in KEY(j)] if i!=2 else KEY(j)),g.wait_for_timeout(120)) for j in range(n)];R=J("D.rec.map(q=>q.n)");ok(f'tune {TN_[i]}: every key answers',(R==list(range(n))) if i<3 else (len(R)==2 and R[0]<2<=R[1]),R)
+            # slide over all of them, slowly and very fast
+            for i,n,st_ in((0,NB,30),(2,8,30),(2,8,3)):
+                ins(i);a,b1=KEY(0),KEY(n-1);stroke([(a[0]+(b1[0]-a[0])*j/st_,a[1]+(b1[1]-a[1])*j/st_) for j in range(st_+1)],16);g.wait_for_timeout(100);R=J("D.rec.map(q=>q.n)");ok(f'tune {TN_[i]}: sliding across rings all of them',R==list(range(n)),R)
+            # ten fingers
+            ins(0);P_=[(j,*KEY(j%NB)) for j in range(NB)];touch('touchStart',P_);g.wait_for_timeout(120);R=sorted(J("D.rec.map(q=>q.n)"));touch('touchEnd',[P_[0]]);
+            for q_ in P_[1:]:touch('touchEnd',[q_])
+            ok('tune: all fingers count at the same time',R==list(range(NB)),R)
+            # one long wobbly press is one note
+            ins(0);x,y=KEY(2);g.mouse.move(x,y);g.mouse.down();[(g.mouse.move(x+math.sin(j*1.7)*9,y+math.cos(j*1.3)*9),g.wait_for_timeout(60)) for j in range(14)];g.mouse.up();ok('tune: a long wobbly press is one note',J("D.rec.map(q=>q.n)")==[2],J("D.rec.map(q=>q.n)"))
+            # shake the maracas
+            ins(3);x,y=KEY(0);g.mouse.move(x,y);g.mouse.down();[(g.mouse.move(x+math.sin(j*.8)*55,y),g.wait_for_timeout(25)) for j in range(40)];g.mouse.up();ok('tune shak: shaking rattles',ev("D.rec.length")>=8,ev("D.rec.length"))
+            # she stops: the band plays the same notes in the same order, then the next instrument comes
+            ins(0,2);S_=[0,2,4,2,1,3];[(g.mouse.click(*KEY(j)),g.wait_for_timeout(190)) for j in S_];t0=time.time();r1=until("D.st==='band'",9);D_=J("(D.dots||[]).map(q=>q.n)");ok('tune: the band plays her notes in her order',r1 and D_==S_,D_);r2=until("D.st==='bow'",30);r3=until("D.st==='play'&&D.i===1",12);ok('tune: then everybody claps, and the next instrument comes',r2 and r3,ev("D.i"))
+            ok('tune: every part of the band has a sound',J("TNX.filter(k=>!mLoad('x:'+k))")==[],J("TNX.filter(k=>!mLoad('x:'+k))"));ok('tune: no other music here',ev("bandOf()")=='' and ev("bandUpd()")==True)
+            # tapping while the band plays
+            ins(1,2);[(g.mouse.click(*KEY(j%3)),g.wait_for_timeout(190)) for j in range(6)];until("D.st==='band'&&D.t>D.s0",9);ev("(()=>{window.SAID=[];return 0})()");q=J("SCN.tune.band()");a=J("D.an");g.mouse.click(q[0][1],q[0][2]-90*q[0][3]);g.wait_for_timeout(150);ok('tune: a tapped musician says its name',a[q[0][0]] in J("window.SAID"),J("window.SAID"))
+            # a palm that never leaves the glass must not stop the band from coming
+            ins(0,3);touch('touchStart',[(9,w*.96,h*.30)]);g.wait_for_timeout(60)
+            for j in(0,1,2,3,4,2):
+                x,y=KEY(j);touch('touchStart',[(9,w*.96,h*.30),(1,x,y)]);g.wait_for_timeout(50);touch('touchEnd',[(1,x,y)]);g.wait_for_timeout(80)
+            r=until("D.st==='band'",12);touch('touchEnd',[(9,w*.96,h*.30)]);ok('tune: a resting palm does not keep the band away',r)
+            # nobody there: it shows how, and forgets that
+            ins(0,4);g.wait_for_timeout(4200);ok('tune: left alone it plays a little by itself, without the band',ev("D.st")=='play' and ev("D.rec.length")==0 and ev("D.hc")>0,ev("D.hc"))
+            ins(2,3);[(g.mouse.move(random.uniform(120,w),random.uniform(100,h)),g.mouse.down(),g.mouse.move(random.uniform(120,w),random.uniform(100,h),steps=3),g.mouse.up(),g.wait_for_timeout(25)) for _ in range(140)];ok('tune: wild fingers',ev("scene==='tune'"),(ev("D.st"),ev("D.all")))
+            start('tune',dn=0);until("D.t>1&&allPic(SCN.tune.pics())",9);ok('tune: a new player has a whole band',ev("D.an.length")==4 and ev("new Set(D.an).size")==4,J("D.an"))
+            miss=J("[...TNE,'tunew','bandw','bravow'].filter(k=>!VOICE[k])");ok('tune: every word is recorded',not miss,miss)
         cx.close()
     b.close()
 os.remove('game/'+fn);print('PASS' if not bad else 'FAIL '+'; '.join(bad));sys.exit(1 if bad else 0)

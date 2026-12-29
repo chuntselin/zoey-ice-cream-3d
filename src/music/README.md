@@ -28,6 +28,7 @@ python3 check.py 輸出資料夾              # 四項檢查；後面加 1 2 3 4
 | `park.py` | 旋轉木馬 `m_caro`（三拍子的遊樂園風琴）、晚安模式 `m_lull`（音樂盒，很慢很小聲） |
 | `arr.py` | 編曲工具：簡譜、和弦把位、弦樂走聲部、旋律的連音和換氣、撥弦與刷弦的型 |
 | `touch.py` | 觸控音效 |
+| `tune_s.py` | 樂器遊戲的木琴、豎琴、鼓、沙鈴（`x_xy* x_hp* x_mb* x_dr* x_sk* x_clap`）：`python3 tune_s.py 輸出資料夾` |
 | `real.py`、`cc0.txt` | CC0 錄音樂器；`cc0.txt` 是用到的檔案和指紋 |
 | `sf2.py`、`voice.py` | 讀音色庫、把一個音變成波形 |
 | `mix.py` | 排程、起音對拍、分軌、殘響、母帶、轉 mp3 |
