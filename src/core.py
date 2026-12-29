@@ -250,7 +250,7 @@ r("vWant=[];\nwindow.VADD","vWant=[0,Math.ceil(LEVELS.length/5)+1];\nwindow.VADD
 r("get px(){return PX},","get px(){return PX},px0:()=>okPx({}),save,homeFr,waitQ,")
 # a long press on the title turns the sound off (for parents). everywhere else on the home page a long press is a tap like any other: small fingers press for a second or two
 r("if(abs(ptr.sy-ty)<H*.12&&ptr.mv<30){mute=!mute;","if(abs(ptr.sy-ty)<H*.12&&abs(ptr.sx-W/2)<W*.33&&ptr.mv<30){hold=999;mute=!mute;")
-r("vFor(a);else vNext();","vFor(a);else{if(['clinic','castle','garden','closet','gala','dress','tale','park','slide','caro','rain','mole','track','worm','toss','juice','paint','sleep'].includes(s))vWant=[Math.ceil(LEVELS.length/5)+1,0];vNext()}")
+r("vFor(a);else vNext();","vFor(a);else{if(['clinic','castle','garden','closet','gala','dress','tale','park','slide','caro','rain','mole','track','worm','toss','juice','paint','race','sleep'].includes(s))vWant=[Math.ceil(LEVELS.length/5)+1,0];vNext()}")
 # a finger that went down during a transition (or on the previous screen) must not count as a tap on the new one
 r("Object.assign(ptr,{x,y,down:true,id,t:0,mv:0,","Object.assign(ptr,{x,y,down:true,sc:tr?'':scene,id,t:0,mv:0,")
 r("btnGo(k);return}if(tr)return;if(SCN[scene]&&SCN[scene].up)","btnGo(k);return}if(tr||ptr.sc!==scene)return;if(SCN[scene]&&SCN[scene].up)")

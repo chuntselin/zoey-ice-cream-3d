@@ -34,7 +34,7 @@ with sync_playwright() as p:
         if e:break
     if sc and not e:
         G("done=15")
-        for n in('park','ball','bub','corn','slide','caro','rain','mole','track','worm','toss','juice','paint','sleep','free','party','bridge','home'):
+        for n in('park','ball','bub','corn','slide','caro','rain','mole','track','worm','toss','juice','paint','race','sleep','free','party','bridge','home'):
             G(f"enter('{n}')");time.sleep(.8)
             if n in('home','park'):g.screenshot(path=f"shots/{ori}_{n}.png");continue
             for i in range(26 if n=='corn' else 12):

@@ -26,7 +26,7 @@ python3 core.py && python3 build.py   # 改完程式後建置，產生 game/inde
 | `relief.js` | 會變形、沒辦法先算圖的東西（做到一半的冰、其他島的機器）：每一格用剪影補亮補暗 |
 | `puff.js`、`toy.js`、`bake.py` | 一百隻動物的光圖：動物還是程式畫的，亮暗和反光用 `bake.py` 先算好（改了動物的樣子要重跑 `python3 bake.py 名字`） |
 | `pics/`、`font/` | 算好的圖和尺寸表 `pics.json`；圓體字（Huninn，SIL OFL），多了新字要重跑 `font/mkfont.py` |
-| `art3d/sets/` | 算出 `pics/` 的 Blender 程式：`scenes3d.py more1-3.py` 是 87 個場景，`dio_*.py` 是玩具、房間、工具（`dio_a1gather.py` 採食材、`dio_b1play.py` 遊樂園、船、火車、睡房，`dio_c1booth.py` 四個手指遊戲、`dio_d1toss.py` 丟球攤位、`dio_e1open.py` 開場的布幕、`dio_f1juice.py` 水果和果汁機、`dio_g1paint.py` 畫畫的白車、蝴蝶、果醬罐）；`picweb.py` 轉成 webp |
+| `art3d/sets/` | 算出 `pics/` 的 Blender 程式：`scenes3d.py more1-3.py` 是 87 個場景，`dio_*.py` 是玩具、房間、工具（`dio_a1gather.py` 採食材、`dio_b1play.py` 遊樂園、船、火車、睡房，`dio_c1booth.py` 四個手指遊戲、`dio_d1toss.py` 丟球攤位、`dio_e1open.py` 開場的布幕、`dio_f1juice.py` 水果和果汁機、`dio_g1paint.py` 畫畫的白車、蝴蝶、果醬罐、`dio_g2race.py` 賽車）；`picweb.py` 轉成 webp |
 | `soft.js` | 霧面公仔的畫法：換掉 `el rr pa st ln blob eye mouth paws`，所有動物、冰品、機器、風景一起變，不用算圖。黑框自動改成同色系的淡線 |
 | `open.js` | 開場：打開遊戲時布幕關著，第一下拉開布幕、打開聲音、唱主題曲，人留在首頁。iPad 只有在手指放開（`pointerup`、`touchend`）的那一刻才准開始出聲音，不能在按下時開，也不能自動播放。任何 `enter()` 都會取消開場，所以其他測試不受影響。圖在 `dio_e1open.py`，用 `topen.py` 測（它會模仿 iPad 的規定） |
 | `mini.py` | 地圖上路旁的小攤位（這一關後面會玩到哪個遊戲）：把遊樂園選單的攤位連動物一起縮小，存成 `pics/p_ms_*.webp`。攤位的圖或動物改了要重跑，再 `build.py`；位置由 `map.js` 的 `bonusAt()` 自己找空位 |
@@ -53,6 +53,7 @@ python3 core.py && python3 build.py   # 改完程式後建置，產生 game/inde
 | `toss.js` | 遊樂園第二頁的丟球攤位，三輪：氣球、疊疊罐（後面躲著動物）、大嘴巴。往上滑、拖過去、點目標、只點球都會飛；方向差 50 度以內都算中，沒中的話下一次一定中。球要離螢幕底邊三公分左右，從最底邊往上滑會跳回桌面。圖在 `dio_d1toss.py`，用 `tbooth.py LP toss` 測 |
 | `juice.js` | 遊樂園第二頁的切水果、打果汁：劃過去切開（點也可以，每一根手指都算，手指的動作排在 `JQ`）→ 按住打成果汁 → 大家用吸管喝光。每一輪只出兩種顏色的水果，混出來一定是乾淨的顏色（`JMIX`），加新水果時不要混進第三種顏色。沒有刀，只有一道光。玻璃杯、果汁、吸管由程式畫，水果、底座、蓋子是圖（`dio_f1juice.py`）。用 `tbooth.py LP juice` 測 |
 | `paint.js` | 遊樂園第三頁的畫畫：手指就是果醬筆，畫在裙子、蝴蝶、車子、白紙上，畫好就活起來。點一下蓋一個印章；沒挑過顏色，每一筆自己換一個；顏料不會塗出去。畫好的存在 `zoeyq.art`（每種留最後幾張，跟進度分開，進度代碼裡沒有），`artPic('car')` 可以拿到上好色的圖。穿著自己畫的裙子時 `PX.o.d` 是 `mine`；蝴蝶住在首頁。裙子的白圖用 `python3 art3d/zoey.py stage` 算，車子哪裡可以畫用 `art3d/sets/carmask.py`。用 `tfree.py LP paint` 測 |
+| `race.js` | 遊樂園第三頁的賽車：選車（第一台是她畫的車）→ 三二一 → 手指上下拖。車自己跑，`rcTrack()` 排水果、加速、水坑、坡道；開過三座島（每座島用哪個風景在 `RCBG`，配樂跟著換），終點一定是她先到，大家都有獎牌。別的車開在她旁邊時走遠的那一道，才不會擋住小羽；沒有人碰就自己去吃水果。距離記成「幾個螢幕寬」。圖在 `dio_g2race.py`，用 `tfree.py LP race` 測 |
 | `travel.js` | 去下一座島：彩虹橋、坐船、坐火車輪流（`tripOf`）。回家（`home`）固定走彩虹橋 |
 | `sleep.js` | 晚安模式：首頁的月亮進去，蓋被子、關燈、點星星、慢慢變暗。這三個檔用 `tfun.py` 測 |
 

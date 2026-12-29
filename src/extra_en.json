@@ -256,7 +256,7 @@
 "b_head": "My head!",
 "b_leg": "My leg!",
 "bandaid": "Band-aid!",
-"beepw": "Beep, beep!",
+"beepw": "Beep beep!",
 "better": "All better!",
 "blinkw": "Blink, blink!",
 "boomb": "Boom, boom, boom!",
@@ -569,5 +569,12 @@
 "paperw": "Paper!",
 "mydressw": "My new dress!",
 "doodlew": "Hello, little doodle!",
-"d_mine": "I made this dress!"
+"d_mine": "I made this dress!",
+"racew": "Race cars!",
+"mycarw": "My car!",
+"conecarw": "Ice cream car!",
+"berrycarw": "Strawberry car!",
+"banacarw": "Banana car!",
+"winw": "Everybody wins!",
+"gow": "Go!"
 }

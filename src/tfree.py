@@ -1,8 +1,9 @@
-# the third page of the park, the games where she does what she likes: painting.   tfree.py [L|P|LP] [menu,paint]
+# the third page of the park, the games where she does what she likes: painting, racing.   tfree.py [L|P|LP] [menu,paint,race]
 # painting: taps only, strokes, long wobbly presses, two fingers, a resting palm, nobody at all, random taps, changing the picture and coming back, turning the tablet, what is kept after a reload, a full or broken storage, the wardrobe and the home page
+# racing: every car, taps only, following the fruit, long wobbly presses, a resting palm, nobody at all, random taps, turning the tablet, a new player, the finish with three medals and the next race
 import json,math,os,random,socket,subprocess,sys,time
 from playwright.sync_api import sync_playwright
-PORT=int(os.environ.get('PORT','8123'));which=sys.argv[1] if len(sys.argv)>1 else 'LP';GM=(sys.argv[2] if len(sys.argv)>2 else 'menu,paint').split(',');bad=[];random.seed(5)
+PORT=int(os.environ.get('PORT','8123'));which=sys.argv[1] if len(sys.argv)>1 else 'LP';GM=(sys.argv[2] if len(sys.argv)>2 else 'menu,paint,race').split(',');bad=[];random.seed(5)
 s=open('game/index.html').read();k="const hot=window.claude";assert k in s;fn='_tf%s.html'%which;open('game/'+fn,'w').write(s.replace(k,"window.__ev=q=>eval(q);\n"+k,1))
 with socket.socket() as q:
     if q.connect_ex(('localhost',PORT)):subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'-d','game'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
@@ -111,6 +112,55 @@ with sync_playwright() as p:
             for r in('"{oops"','"[1,2]"','JSON.stringify({v:9,later:5,dress:[{i:"data:image/png;base64,AAAA"},3],fly:"x"})'):
                 g.evaluate("localStorage.setItem('zoeyq.art',%s)"%r);load();start('home');g.wait_for_timeout(500);ST('dress');[(g.mouse.click(*at(*q)),g.wait_for_timeout(60)) for q in SP['dress']];x,y,_=J("SCN.paint.wand()");g.mouse.click(x,y);v=until("D.st==='live'",6);kept=g.evaluate("localStorage.getItem('zoeyq.art')");ok('paint: broken paintings are skipped',v and '"dress":[{' in kept and ('later' not in r or '"later":5' in kept),r[:30])
             g.evaluate("localStorage.removeItem('zoeyq.art')")
+        if 'race' in GM:
+            def pick(i,dn=100):
+                start('race',dn=dn);until("D.t>.8",4);x,y,z=J(f"SCN.race.park()[{i}]");g.mouse.click(x+random.uniform(-60,60),y-60+random.uniform(-50,50));return until("D.st!=='pick'",9)
+            def go_(i=0,dn=100,spd=1):r=pick(i,dn);ready('race');ev("(()=>{SPD=6;return 0})()");until("D.st==='go'",9);ev("(()=>{SPD=%d;return 0})()"%spd);return r
+            nxt=lambda:json.loads(ev("(()=>{const o=D.it.find(o=>o.k==='f'&&!o.g&&o.x>D.d+.03);return JSON.stringify(o?[o.l,SCN.race.Y(o.l)-60*wS(),o.x-D.d]:null)})()"))
+            # every car
+            K=J("RCK");got=[]
+            for i,k in enumerate(K):
+                start('race');until("D.t>.8",4);hx=hint();P=J("SCN.race.park()");x,y,z=P[i];ev("(()=>{window.SAID=[];return 0})()");g.mouse.click(x+random.uniform(-90,90),y-60+random.uniform(-60,60));g.wait_for_timeout(150);w0=J("window.SAID");until("D.st==='lite'",9);got.append((ev("D.car")==k,ev(f"RCS['{k}'].e") in w0))
+            ok('race: every car can be chosen, says its name and starts',all(a and b_ for a,b_ in got),got);ok('race: the finger points at a car',hx and min(math.hypot(hx[0]-q[0],hx[1]-q[1]) for q in P)<90*max(q[2] for q in P))
+            ok('race: the cars are on the screen and far enough apart',all(q[0]-160*q[2]>=-4 and q[0]+160*q[2]<=w+4 and q[1]<=h for q in P) and all(math.hypot(a[0]-c[0],a[1]-c[1])>=128 for a in P for c in P if a!=c))
+            # taps only: each tap sends the car to that lane
+            go_(1);ev("(()=>{SPD=2;return 0})()");t0=time.time()
+            while time.time()-t0<70 and ev("D.st")=='go':
+                q=nxt()
+                if q and q[2]<.9:g.mouse.click(w*random.uniform(.45,.8),q[1])
+                g.wait_for_timeout(170)
+            n1,N_=ev("D.n"),ev("D.it.filter(o=>o.k==='f').length");ok('race: taps only, she eats most of the fruit and arrives',ev("D.st")=='fin' and n1>=N_*.7,(n1,N_));ok('race: she is the first to arrive',J("D.rv.map(c=>c.d<D.d)")==[True,True])
+            ok('race: three islands were on the way',len(set(q for q in J("window.SAID") if str(q).startswith('下一站')))==2,[q for q in J("window.SAID") if str(q).startswith('下一站')]);r=until("D.md.every(t=>t>0)",12);ok('race: everybody gets a medal',r)
+            g.wait_for_timeout(300);n0=ev("D.hk");x,y,z,hh,_=J("SCN.race.at(D)");g.mouse.click(x,y-60*z);g.wait_for_timeout(200);ok('race: at the finish the cars still honk',ev("D.hk")>n0);ev("(()=>{SPD=4;return 0})()");ok('race: the next race follows by itself',until("D.st==='pick'&&D.rd===1",25),ev("D.rd"))
+            # a finger that stays down and follows the fruit
+            go_(0);ev("(()=>{SPD=2;return 0})()");g.mouse.move(w*.6,h*.7);g.mouse.down();t0=time.time()
+            while time.time()-t0<70 and ev("D.st")=='go':
+                q=nxt()
+                if q and q[2]<.75:g.mouse.move(w*.6+random.uniform(-8,8),q[1]+random.uniform(-14,14))
+                g.wait_for_timeout(60)
+            g.mouse.up();n2=ev("D.n");ok('race: dragging works as well',ev("D.st")=='fin' and n2>=N_*.8,(n2,N_))
+            # the car goes where the finger is, also with a long wobbly press, and also with a palm on the glass
+            go_(2);G=J("SCN.race.geo()");L=[]
+            for u in(.95,.05,.6):
+                y=ev(f"SCN.race.Y({u})")-70*G['s'];g.mouse.move(w*.7,y);g.mouse.down()
+                for i in range(10):g.mouse.move(w*.7+math.sin(i*1.7)*6,y+math.cos(i*1.3)*6);g.wait_for_timeout(90)
+                L.append(round(ev("D.l")-u,2));g.mouse.up();g.wait_for_timeout(60)
+            ok('race: the car follows the finger',max(abs(q) for q in L)<.12,L)
+            pm=(w*.93,h*.93);touch('touchStart',[(9,*pm)]);g.wait_for_timeout(300);y1,y2=ev("SCN.race.Y(.9)")-70*G['s'],ev("SCN.race.Y(.1)")-70*G['s'];touch('touchStart',[(9,*pm),(1,w*.6,y1)])
+            for i in range(1,16):touch('touchMove',[(9,*pm),(1,w*.6,y1+(y2-y1)*i/15)]);g.wait_for_timeout(16)
+            g.wait_for_timeout(900);l1=ev("D.l");touch('touchEnd',[(1,w*.6,y2)]);g.wait_for_timeout(700);l2=ev("D.l");touch('touchEnd',[(9,*pm)]);ok('race: a resting palm does not take the wheel',abs(l1-.1)<.12 and abs(l2-.1)<.12,(round(l1,2),round(l2,2)))
+            # tapping the others
+            q=J("D.rv.map(c=>[...SCN.race.at(c).slice(0,4),c.a])");q=[c for c in q if 60<c[0]<w-60]
+            if q:ev("(()=>{window.SAID=[];return 0})()");g.mouse.click(q[0][0],q[0][1]-120*q[0][2]-q[0][3]);g.wait_for_timeout(150);ok('race: the other drivers say who they are',q[0][4] in J("window.SAID"),(q[0][4],J("window.SAID")))
+            # turning the tablet in the middle
+            d0=ev("D.d");g.set_viewport_size(dict(width=h,height=w));g.wait_for_timeout(900);d1=ev("D.d");y=ev("SCN.race.Y(.9)")-70*ev("wS()");g.mouse.click(h*.7,y);g.wait_for_timeout(900);l=ev("D.l");ok('race: turned round, it goes on',d1>d0 and abs(l-.9)<.12 and ev("D.st")=='go',(round(l,2)));g.set_viewport_size(dict(width=w,height=h));g.wait_for_timeout(400)
+            # nobody steers: the car finds the fruit by itself
+            go_(3);ev("(()=>{SPD=5;return 0})()");r=until("D.st==='fin'",40);n3=ev("D.n");ok('race: left alone, the car finds the fruit and arrives',r and n3>=N_*.45,(n3,N_))
+            # random taps and swipes
+            go_(0);ev("(()=>{SPD=3;return 0})()");[(g.mouse.move(random.uniform(120,w),random.uniform(100,h)),g.mouse.down(),g.mouse.move(random.uniform(120,w),random.uniform(100,h),steps=3),g.mouse.up(),g.wait_for_timeout(25)) for _ in range(120)];ok('race: wild fingers',ev("scene==='race'"),(ev("D.st"),ev("D.n")))
+            # a new player: one island, no friends yet, nothing painted
+            r=go_(0,dn=0);g.wait_for_timeout(600);ok('race: a new player can race too',r and ev("D.st==='go'&&D.rv.length===2&&D.is.join()==='0,1,2'"),J("[D.is,D.an]"))
+            miss=J("(()=>{const M=[...Object.values(RCS).map(q=>q.e),'racew','gow','n1','n2','n3','beepw','winw','wheew','splashw','fasterw',...RCF.map(k=>k==='orangef'?'orange':k)].filter(k=>!VOICE[k]);return M})()");ok('race: every word is recorded',not miss,miss)
         cx.close()
     b.close()
 os.remove('game/'+fn);print('PASS' if not bad else 'FAIL '+'; '.join(bad));sys.exit(1 if bad else 0)

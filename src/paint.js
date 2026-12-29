@@ -20,7 +20,8 @@ const artSave=()=>{for(let n=3;n>0;n--)try{const q={...ARTX};for(const k in ART)
 /* 顏料那一層：剛畫的是畫布，存過的是圖（要等它解碼） */
 const artInk=a=>{if(!a)return null;if(a.m)return a.m.ok?a.m:null;const i=new Image();a.m=i;i.onload=()=>{i.ok=1};i.onerror=()=>{for(const k in ART){const n=ART[k].indexOf(a);if(n>=0)ART[k].splice(n,1)}};i.src=a.i;return null};
 /* 上好色的整張圖（賽車、首頁、小圖示用）：第一次用到才合 */
-function artPic(k,n=0){const a=ART[k][n],I=artInk(a);if(!I)return null;if(a.c)return a.c;const[w,h]=ptSz(k),z=512/max(w,h),c=mkc(w*z,h*z),x=c.getContext('2d');if(k!=='paper'){const B=picOn(PTS[k][0]),M=picOn(PTS[k][1]);if(!B||!M)return null;const m=mkc(c.width,c.height),y=m.getContext('2d');y.drawImage(I,0,0,c.width,c.height);y.globalCompositeOperation='destination-in';y.drawImage(M.c,0,0,c.width,c.height);x.drawImage(m,0,0);x.globalCompositeOperation='multiply';x.drawImage(B.c,0,0,c.width,c.height);cFree(m)}else x.drawImage(I,0,0,c.width,c.height);return a.c=c}
+function artPic(k,n=0){const a=ART[k][n],I=artInk(a);if(!I)return null;return a.c||(a.c=artMix(k,I))}
+function artMix(k,I){const[w,h]=ptSz(k),z=512/max(w,h),c=mkc(w*z,h*z),x=c.getContext('2d');if(k!=='paper'){const B=picOn(PTS[k][0]),M=picOn(PTS[k][1]);if(!B||!M)return null;const m=mkc(c.width,c.height),y=m.getContext('2d');y.drawImage(I,0,0,c.width,c.height);y.globalCompositeOperation='destination-in';y.drawImage(M.c,0,0,c.width,c.height);x.drawImage(m,0,0);x.globalCompositeOperation='multiply';x.drawImage(B.c,0,0,c.width,c.height);cFree(m)}else x.drawImage(I,0,0,c.width,c.height);return c}
 /* 裙子的花布：小羽的座標（腳底中間 250,925），一塊 460 寬接著鋪 */
 function mineT(){const I=artInk(ART.dress[0]),c=mkc(460,1000),x=c.getContext('2d');x.fillStyle='#fffdfb';x.fillRect(0,0,460,1000);if(I){const[w,h,u]=ptSz('dress');for(const o of[0,-460])x.drawImage(I,250-w/2+o,925-u,w,h)}return c}
 const mineNew=()=>{DR.mine.p=null;for(const k in GC)if(k.startsWith('mine')){cFree(GC[k]);delete GC[k]}};
