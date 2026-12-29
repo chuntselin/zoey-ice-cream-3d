@@ -10,11 +10,13 @@ const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ',CSITE='https://chuntselin.github.io
 const sumC=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}h=(h^h>>>15)>>>0;return B32[h&31]+B32[h>>>5&31]+B32[h>>>10&31]};
 /* 衣服編號：台灣島 0–5，之後每座島三套 6–62；皇冠和魔法棒用同一個編號 */
 const wGid=(k,v)=>{for(const b in WEAR){const i=WEAR[b][k].indexOf(v);if(i>=0)return+b?3+b*3+i:i}return 63},wAt=n=>n<6?[0,n]:[1+Math.floor((n-6)/3),(n-6)%3];
+/* 自己畫的裙子（mine）只存在那台平板，代碼裡沒有：換成最新得到的那一件，換了平板才不會沒有裙子穿 */
+const cardO=P=>{if(!P.o||P.o.d!=='mine')return P.o;const b=Object.keys(P.own).filter(b=>P.own[b].length&&WEAR[b]).sort((a,b)=>b-a)[0];return b===undefined?null:{...P.o,d:WEAR[b].d[max(...P.own[b])]}};
 function codeEnc(dn=done,P=PX){const bt=[],put=(v,n)=>{for(let i=n-1;i>=0;i--)bt.push(v>>i&1)};put(1,3);put(P.t,2);
  let N=Math.ceil(dn/5);for(const b in P.own)if(P.own[b].length)N=max(N,+b+1);for(const b of P.g)N=max(N,b+1);put(N,5);
  for(let b=0;b<N;b++){const n=b?3:6;let m=0;for(const i of P.own[b]||[])if(i<n)m|=1<<i;put(m,n);put(P.g.includes(b)?1:0,1)}
  const R=Object.keys(P.run).map(Number).sort((a,b)=>(b===P.lr)-(a===P.lr)||b-a).slice(0,3);put(R.length,2);for(const b of R){const r=P.run[b];put(b,5);put(r.w<0?7:r.w,3);for(const x of r.f)put(x?1:0,1);for(const x of r.c)put(x?1:0,1)}
- if(P.o){const q=[wGid('d',P.o.d),wGid('c',P.o.c),wGid('w',P.o.w)];put(1,1);if(q[0]===q[1]&&q[1]===q[2]){put(0,1);put(q[0],6)}else{put(1,1);for(const x of q)put(x,6)}}else put(0,1);
+ const O=cardO(P);if(O){const q=[wGid('d',O.d),wGid('c',O.c),wGid('w',O.w)];put(1,1);if(q[0]===q[1]&&q[1]===q[2]){put(0,1);put(q[0],6)}else{put(1,1);for(const x of q)put(x,6)}}else put(0,1);
  if(P.nx>=0){put(1,1);put(P.nx,5)}else put(0,1);
  /* 擴充區：每一段是 1、標籤、長度、內容；最後一個 0 代表結束。目前沒有 */put(0,1);while(bt.length%5)bt.push(0);
  let s=String(dn).padStart(3,'0');for(let i=0;i<bt.length;i+=5)s+=B32[bt[i]*16+bt[i+1]*8+bt[i+2]*4+bt[i+3]*2+bt[i+4]];return s+sumC(s)}

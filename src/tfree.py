@@ -1,0 +1,116 @@
+# the third page of the park, the games where she does what she likes: painting.   tfree.py [L|P|LP] [menu,paint]
+# painting: taps only, strokes, long wobbly presses, two fingers, a resting palm, nobody at all, random taps, changing the picture and coming back, turning the tablet, what is kept after a reload, a full or broken storage, the wardrobe and the home page
+import json,math,os,random,socket,subprocess,sys,time
+from playwright.sync_api import sync_playwright
+PORT=int(os.environ.get('PORT','8123'));which=sys.argv[1] if len(sys.argv)>1 else 'LP';GM=(sys.argv[2] if len(sys.argv)>2 else 'menu,paint').split(',');bad=[];random.seed(5)
+s=open('game/index.html').read();k="const hot=window.claude";assert k in s;fn='_tf%s.html'%which;open('game/'+fn,'w').write(s.replace(k,"window.__ev=q=>eval(q);\n"+k,1))
+with socket.socket() as q:
+    if q.connect_ex(('localhost',PORT)):subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'-d','game'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
+PRE="(()=>{done=100;PX.h=[...Array(100).keys()];window.GO=[];const g0=go;go=(s,a)=>{window.GO.push([s,a&&a.auto!==undefined?a.auto:a]);if(!window.STAY)g0(s,a)};window.SAID=[];const e0=en,s0=say;en=(k,g)=>{window.SAID.push(k);return e0(k,g)};say=t=>{window.SAID.push(t);return s0(t)};return 0})()"
+with sync_playwright() as p:
+    b=p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
+    for o in which:
+        w,h=(1133,724) if o=='L' else (744,1113);cx=b.new_context(viewport=dict(width=w,height=h),has_touch=True);g=cx.new_page();E=[];g.on('pageerror',lambda x:E.append(str(x)[:200]+' '+str(x.stack)[:240]));ev=lambda q:g.evaluate("q=>window.__ev(q)",q);J=lambda q:json.loads(ev("JSON.stringify(%s)"%q))
+        def load():
+            g.goto(f'http://localhost:{PORT}/{fn}');g.wait_for_function("window.__ev&&window.__ev('!!GI&&!!DI')",timeout=90000);g.mouse.click(3,h-3);ev(PRE)
+        load();cdp=cx.new_cdp_session(g)
+        def ok(n,v,d=''):
+            v=bool(v) and not E;print(' ','ok ' if v else 'NO ',o,n,d,E[:1] if E else '',flush=True)
+            if not v:bad.append(o+' '+n)
+            E.clear()
+        ready=lambda sc:[g.wait_for_timeout(80) for _ in range(140) if not ev(f"worldReady('{sc}')")]
+        def until(q,t=10,step=60):
+            for _ in range(int(t*1000/step)):
+                if ev(q):return True
+                g.wait_for_timeout(step)
+            return False
+        hint=lambda:json.loads(ev("(()=>{const h=hint();if(!h||h.x===undefined)return'null';const P=[];if(h.path)for(let i=0;i<=12;i++)P.push(h.path(i/12));return JSON.stringify([h.x,h.y,P])})()"))
+        def start(sc,a='undefined',spd=1,dn=100):ev("(()=>{done=%d;SV.cur=null;tr=null;speakQ=[];window.GO=[];window.SAID=[];enter('%s',%s);SPD=1;return 0})()"%(dn,sc,a));ready(sc);ev("(()=>{SPD=%d;return 0})()"%spd)
+        def stroke(P,ms=8):
+            g.mouse.move(*P[0]);g.mouse.down()
+            for q in P[1:]:
+                g.mouse.move(*q)
+                if ms:g.wait_for_timeout(ms)
+            g.mouse.up()
+        touch=lambda t,P:cdp.send('Input.dispatchTouchEvent',dict(type=t,touchPoints=[dict(x=x,y=y,id=i) for i,x,y in P]))
+        if 'menu' in GM:
+            for how in('arrow','swipe'):
+                ev("(()=>{PG2=0;return 0})()");start('park');g.wait_for_timeout(500);want=2
+                for n in range(1,want+1):
+                    if how=='arrow':x,y,r,d=J(f"arrXY({n-1},1)");g.mouse.click(x+random.uniform(-40,10),y+random.uniform(-40,40))
+                    else:stroke([(w*.72-w*.5*i/8,h*.93) for i in range(9)])
+                    until("D.px===D.pg",3)
+                    ok(f'menu: the {how} turns to page {n+1}',ev("D.pg")==n,ev("D.pg"))
+                x,y,r,d=J("arrXY(2,-1)");g.mouse.click(x+20,y);until("D.px===D.pg",3);ok('menu: and back',ev("D.pg")==1);x,y,r,d=J("arrXY(1,1)");g.mouse.click(x-20,y);until("D.px===D.pg",3)
+            N=J("PARK3");Q=J("park3Spots()");ok('menu: every stand is wide enough',all(q[2]*2>=128 for q in Q),[round(q[2]*2) for q in Q])
+            for i,n in enumerate(N):
+                ev("(()=>{PG2=2;return 0})()");start('park');until("D.pg===2&&D.px===2",4);x,y,r,_=J(f"park3Spots()[{i}]");g.mouse.click(x+r*.3,y+r*.4);r_=until(f"scene==='{n}'",8);ok(f'menu: the stand opens {n}',r_,ev("scene"))
+                g.wait_for_timeout(300)
+            ev("(()=>{tr=null;enter('park');return 0})()");ready('park');ok('menu: the park remembers the page',until("D.pg===2",4))
+        if 'paint' in GM:
+            ST=lambda k,q='undefined':(start('paint',f"'{k}'"),until("D&&D.st==='draw'",8))
+            box=lambda:J("[...SCN.paint.box(),...ptSz(D.k)]")
+            def at(u,v):X,Y,z,a,b_,_=box();return X+a*z*u,Y+b_*z*v
+            SP=dict(dress=[(.5,.7),(.4,.8),(.6,.8),(.5,.55),(.45,.65)],fly=[(.25,.35),(.75,.35),(.3,.75),(.2,.3),(.7,.7)],car=[(.4,.6),(.55,.65),(.7,.6),(.3,.5),(.6,.45)],paper=[(.3,.3),(.7,.3),(.5,.6),(.4,.7),(.6,.5)])
+            ST('dress');G=J("(()=>{const G=SCN.paint.geo();return{th:G.th,pt:G.pt,w:SCN.paint.wand(),x0:G.x0,x1:G.x1,y0:G.y0,y1:G.y1}})()")
+            ok('paint: pictures, jars and wand are big enough for a small finger',min(q[2]*1.45*2 for q in G['th'])>=128 and min(q[2]*1.9*2 for q in G['pt'])>=128 and G['w'][2]*2.24>=128,[round(q*2) for q in(G['th'][0][2],G['pt'][0][2],G['w'][2])])
+            hb=J("btns()");ok('paint: nothing lies under the home button',all(math.hypot(q[0]-hb[0][1],q[1]-hb[0][2])>q[2]+hb[0][3]-2 for q in G['th']+G['pt']) and (G['x0']>hb[0][1]+hb[0][3] or G['y0']>hb[0][2]+hb[0][3]));ok('paint: everything is on the screen',all(q[0]+q[2]<=w+2 and q[1]+q[2]<=h+2 and q[0]-q[2]>=-2 and q[1]-q[2]>=-2 for q in G['th']+G['pt']+[G['w']]))
+            hx=hint();ok('paint: the finger shows how to draw, on the picture',hx and hx[2] and all(ev(f"(()=>{{const[X,Y,z]=SCN.paint.box();return SCN.paint.onPic(({x}-X)/z,({y}-Y)/z)}})()") for x,y in hx[2]))
+            for k in('dress','fly','car','paper'):
+                # taps only, along what the finger shows
+                ST(k);[(g.mouse.click(*at(*q)),g.wait_for_timeout(90)) for q in SP[k]];r1=until("!!D.rdy",3);g.wait_for_timeout(400);hx=hint();g.mouse.click(hx[0],hx[1]);r2=until("D.st==='live'",6);ok(f'paint {k}: a few taps are enough, the wand wakes it up',r1 and r2,f"stamps {ev('D.sn')}")
+                g.wait_for_timeout(900);n0=ev("D.dn");[(g.mouse.click(random.uniform(.3,.7)*w,random.uniform(.35,.85)*h),g.wait_for_timeout(70)) for _ in range(6)];ok(f'paint {k}: tapping it does something',ev("D.dn")-n0>=5 and ev("scene==='paint'"))
+                ev("(()=>{SPD=4;return 0})()");r3=until("D.st==='draw'",30);ok(f'paint {k}: the next picture comes by itself, blank',r3 and ev("D.n[D.k]")==0,ev("D.k"))
+            # strokes: only on the picture, both wings
+            ST('fly');stroke([at(.20+.25*i/12,.30+.05*math.sin(i)) for i in range(13)]);g.wait_for_timeout(200)
+            q=json.loads(ev("(()=>{const c=PTW.C,x=c.getContext('2d'),f=(u,v)=>[...x.getImageData(Math.floor(c.width*u),Math.floor(c.height*v),1,1).data];return JSON.stringify([f(.30,.31),f(.70,.31),f(.02,.02),f(.5,.98)])})()"));ok('paint: both wings get the same colour',q[0][3]>200 and max(abs(a-b_) for a,b_ in zip(q[0],q[1]))<14 and max(q[0][:3])-min(q[0][:3])>60,q[:2]);ok('paint: nothing outside the picture',q[2][3]==0 and q[3][3]==0)
+            ST('dress');stroke([at(.02+.96*i/20,.72) for i in range(21)],4);g.wait_for_timeout(200);q=json.loads(ev("(()=>{const c=PTW.C,x=c.getContext('2d'),B=PTW.B.getContext('2d'),f=(c,u,v)=>[...c.getImageData(Math.floor(PTW.C.width*u),Math.floor(PTW.C.height*v),1,1).data];return JSON.stringify([f(x,.02,.72),f(x,.5,.72),f(B,.5,.72),f(x,.5,.95),f(B,.5,.95)])})()"));ok('paint: the paint stays on the dress, the stand stays clean',q[0][3]==0 and max(q[1][:3])-min(q[1][:3])>60 and q[3]==q[4],q[1])
+            # long, wobbly presses leave a stamp
+            ST('paper');n0=ev("D.sn")
+            for u,v in SP['paper'][:3]:
+                x,y=at(u,v);g.mouse.move(x,y);g.mouse.down()
+                for i in range(12):g.mouse.move(x+math.sin(i*1.7)*5,y+math.cos(i*1.3)*5);g.wait_for_timeout(60)
+                g.mouse.up();g.wait_for_timeout(80)
+            ok('paint: a long wobbly press leaves a stamp',ev("D.sn")-n0==3,ev("D.sn")-n0)
+            # two fingers, two colours
+            ST('paper');a,b1=at(.25,.3),at(.75,.3);touch('touchStart',[(0,*a)]);touch('touchStart',[(0,*a),(1,*b1)])
+            for i in range(1,14):touch('touchMove',[(0,a[0]+i*3,a[1]+i*9),(1,b1[0]-i*3,b1[1]+i*9)]);g.wait_for_timeout(16)
+            c2=J("[...D.fg.values()].filter(f=>f.k==='ink').map(f=>[f.c,Math.round(f.L)])");touch('touchEnd',[(0,a[0]+39,a[1]+117)]);touch('touchEnd',[(1,b1[0]-39,b1[1]+117)]);g.wait_for_timeout(120);ok('paint: two fingers draw at once, in two colours',len(c2)==2 and c2[0][0]!=c2[1][0] and min(q[1] for q in c2)>90,c2)
+            # a palm rests on the paper while the other hand draws, chooses a colour and wakes it up
+            ST('paper');pm=at(.93,.90);touch('touchStart',[(9,*pm)])
+            def ft(P):
+                touch('touchStart',[(9,*pm),(1,*P[0])])
+                for q in P[1:]:touch('touchMove',[(9,*pm),(1,*q)]);g.wait_for_timeout(14)
+                touch('touchEnd',[(1,*P[-1])]);g.wait_for_timeout(60)
+            ft([at(.2+.04*i,.4+.08*math.sin(i)) for i in range(12)]);x,y,_=G['pt'][5] if o=='L' else J("SCN.paint.geo().pt[5]");ft([(x,y)]);c=ev("D.ci");ft([at(.2+.04*i,.6) for i in range(10)]);x,y,_=J("SCN.paint.wand()");ft([(x,y)]);r=until("D.st!=='draw'",4);touch('touchEnd',[(9,*pm)]);ok('paint: a resting palm does not get in the way',c==5 and r,(c,ev("D.st")))
+            # colours are chosen, and said
+            ST('car');W_=[]
+            for i in range(8):x,y,_=J(f"SCN.paint.geo().pt[{i}]");g.mouse.click(x+random.uniform(-26,26),y+random.uniform(-26,26));g.wait_for_timeout(60);W_.append(ev("D.ci"))
+            ok('paint: every jar can be chosen and says its colour',W_==list(range(8)) and J("PTC.every(c=>window.SAID.includes(c[0])&&!!VOICE[c[0]])"),W_)
+            # changing the picture and coming back keeps what was painted
+            ST('dress');stroke([at(.35+.3*i/10,.7) for i in range(11)]);g.wait_for_timeout(120);t3=J("SCN.paint.geo().th[2]");t0=J("SCN.paint.geo().th[0]");g.mouse.click(t3[0],t3[1]);g.wait_for_timeout(500);k1=ev("D.k");g.mouse.click(t0[0],t0[1]);g.wait_for_timeout(500);q=json.loads(ev("(()=>{const c=PTW.C;return JSON.stringify([...c.getContext('2d').getImageData(Math.floor(c.width*.5),Math.floor(c.height*.7),1,1).data])})()"));ok('paint: half a dress is still there after a look at the car',k1=='car' and ev("D.k")=='dress' and max(q[:3])-min(q[:3])>50,q)
+            # turning the tablet in the middle
+            g.set_viewport_size(dict(width=h,height=w));g.wait_for_timeout(700);n0=ev("D.ln.dress");stroke([at(.4+.2*i/8,.8) for i in range(9)]);g.wait_for_timeout(150);q=json.loads(ev("(()=>{const c=PTW.C,f=(u,v)=>[...c.getContext('2d').getImageData(Math.floor(c.width*u),Math.floor(c.height*v),1,1).data];return JSON.stringify([f(.5,.7),f(.5,.8)])})()"));ok('paint: turned round, the paint stays and goes on under the finger',ev("D.ln.dress")>n0+60 and all(max(c[:3])-min(c[:3])>50 for c in q),q);g.set_viewport_size(dict(width=w,height=h));g.wait_for_timeout(500)
+            # nobody touches it any more
+            ev("(()=>{SPD=5;return 0})()");r1=until("D.st==='live'",20);r2=until("D.st==='draw'&&D.k==='fly'",20);ok('paint: left alone, it wakes up by itself and goes on',r1 and r2,ev("D.k"))
+            # random taps all over
+            ST('paper');ev("(()=>{SPD=3;return 0})()");[(g.mouse.move(random.uniform(120,w),random.uniform(100,h)),g.mouse.down(),g.mouse.move(random.uniform(120,w),random.uniform(100,h),steps=3),g.mouse.up(),g.wait_for_timeout(25)) for _ in range(140)];ok('paint: wild fingers',ev("scene==='paint'"),ev("JSON.stringify(D.n)"))
+            # kept after a reload: the dress is worn, hangs in the wardrobe, the butterfly lives on the home page
+            ev("(()=>{localStorage.removeItem('zoeyq.art');for(const k in ART)ART[k].length=0;return 0})()")
+            for k in('dress','fly','car','paper'):
+                ST(k);[(stroke([at(u-.1+.2*i/8,v) for i in range(9)],3)) for u,v in SP[k]];g.wait_for_timeout(100);x,y,_=J("SCN.paint.wand()");g.mouse.click(x,y);until("D.st==='live'",6)
+            kb=ev("localStorage.getItem('zoeyq.art').length")/1024;ok('paint: four paintings take little room',kb<400,f"{kb:.0f} KB");load();until("ART.dress.length&&artInk(ART.dress[0])",6);g.wait_for_timeout(300)
+            q=json.loads(ev("(()=>{const c=gowned('gf','mine'),x=c.getContext('2d');let n=0;const d=x.getImageData(0,0,c.width,c.height).data;for(let i=0;i<d.length;i+=40)if(d[i+3]>200&&Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])>70)n++;return JSON.stringify([PX.o,n])})()"));ok('paint: after a reload she still wears the painted dress',q[0] and q[0]['d']=='mine' and q[1]>150,q)
+            start('home');g.wait_for_timeout(500);until("ART.fly[0]&&ART.fly[0].c",5);g.wait_for_timeout(200);x,y,z,_=J("artFly()");g.mouse.click(x,y);g.wait_for_timeout(300);ok('home: the painted butterfly flies there and says its name',ev("window.SAID.includes('butter')") and ev("scene==='home'&&D.sel===undefined"))
+            start('closet');until("!!GI",3);g.wait_for_timeout(300);q=J("SCN.closet.geo().A.filter(a=>a[0]==='d')");m=[a for a in q if a[1]=='mine'];g.mouse.click(m[0][2],m[0][3]);g.wait_for_timeout(200);a=ev("PX.o&&PX.o.d");oth=[z for z in q if z[1] not in('mine','day') and z[6]];
+            if oth:g.mouse.click(oth[0][2],oth[0][3]);g.wait_for_timeout(200)
+            ok('wardrobe: the painted dress hangs there, and the others still work',len(m)==1 and a=='mine' and (not oth or ev("PX.o.d")==oth[0][1]),(len(q),a,ev("PX.o.d")))
+            # storage that is full, or holds rubbish
+            ev("(()=>{const f=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='zoeyq.art')throw new Error('full');return f.call(this,k,v)};return 0})()");ST('car');[(g.mouse.click(*at(*q)),g.wait_for_timeout(60)) for q in SP['car']];x,y,_=J("SCN.paint.wand()");g.mouse.click(x,y);ok('paint: a full storage does no harm',until("D.st==='live'",6))
+            load()
+            for r in('"{oops"','"[1,2]"','JSON.stringify({v:9,later:5,dress:[{i:"data:image/png;base64,AAAA"},3],fly:"x"})'):
+                g.evaluate("localStorage.setItem('zoeyq.art',%s)"%r);load();start('home');g.wait_for_timeout(500);ST('dress');[(g.mouse.click(*at(*q)),g.wait_for_timeout(60)) for q in SP['dress']];x,y,_=J("SCN.paint.wand()");g.mouse.click(x,y);v=until("D.st==='live'",6);kept=g.evaluate("localStorage.getItem('zoeyq.art')");ok('paint: broken paintings are skipped',v and '"dress":[{' in kept and ('later' not in r or '"later":5' in kept),r[:30])
+            g.evaluate("localStorage.removeItem('zoeyq.art')")
+        cx.close()
+    b.close()
+os.remove('game/'+fn);print('PASS' if not bad else 'FAIL '+'; '.join(bad));sys.exit(1 if bad else 0)

@@ -15,6 +15,7 @@ with sync_playwright() as p:
             if not set(v)<=set(q['px']['own'].get(k,[])):w.append('outfits lost')
         for k in('rd','run'):
             if any(q['px'][k].get(b)!=v for b,v in (px.get(k) or {}).items()):w.append(k+' changed')
+        if px.get('o') and q['px'].get('o')!=px['o']:w.append('the dress she wore is gone')
         if len(q['px']['h'])<raw['done'] and not px.get('own'):w.append('garden friends missing')
         if s.get('zz_future')!={'keep':1}:w.append('unknown field dropped')
         if json.loads(t.g.evaluate("localStorage.getItem('zoeyq.b0')") or '{}').get('t')!=raw['t']:w.append('no backup of the old save')

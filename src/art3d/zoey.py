@@ -231,6 +231,19 @@ def j():
     def far(k):arm('hgL',HG,r,col);hand('hgL',palm(HGH,62,-1),HGH)
     def near(k):arm('hgR',[(-.60,-.10,-2.34),(-.34,-.70,-2.84),(.55,-1.10,-2.86),(1.15,-1.20,-2.64)],r,col);H=(1.45,-1.26,-2.54);hand('hgR',palm(H,66,1),H)
     shotof('chL',far,(-.2,3.0,-3.4,-1.5));shotof('chR',near,(-1.2,2.4,-3.4,-1.5))
+@job('stage')
+def j():
+    """the dress on a wooden stand, twice as large, for the painting game: /tmp/o/pt_dress.png and pt_dressm.png (what may be painted)"""
+    b=(-2.3,2.3,-5.56,-1.06);wood='#eebd82'
+    def stand(mk=None):
+        add(solid('snk',lambda p:smin(rod(p,(0,0,-1.95),(0,0,-1.74),.36,.34),ell(p,(0,0,-1.24),(.17,.17,.17)),.05),(-.5,-.5,-2.1),(.5,.5,-1.0),.022),matte(wood,mask=mk),None,None)
+        add(solid('spo',lambda p:rod(p,(0,0,-4.4),(0,0,-5.2),.12),(-.3,-.3,-5.4),(.3,.3,-4.2),.022),matte(wood,mask=mk),None,None)
+        add(solid('sba',lambda p:ell(p,(0,0,-5.22),(1.05,1.0,.17)),(-1.2,-1.2,-5.5),(1.2,1.2,-4.95),.026),matte(wood,mask=mk),None,None)
+    begin();stand();torso('gown');a=shoot(b,spp=26,scale=2.);cloth=0
+    for k in'ab':begin();stand(0.);torso('gown',part=k);q=shoot(b,mask=True,scale=2.);cloth=cloth+np.clip(q[...,0],0,1)*(q[...,3]>.02)
+    c=np.clip(cloth,0,1)[...,None];l=(a[...,:3]@np.array([.3,.59,.11],f32))[...,None];k=np.percentile(l[c>.9],90);g=np.clip((l/k)**1.15,0,1)*np.array([1.,.985,.99],f32);p=np.dstack([tone(a)[...,:3]*(1-c)+g*c,a[...,3]]);os.makedirs('/tmp/o',exist_ok=True);u8=lambda q:(np.clip(q,0,1)*255+.5).astype(np.uint8)
+    e=p[...,3]>.003;Image.fromarray(u8(p)).save('/tmp/o/pt_dress.png');Image.fromarray(u8(np.dstack([np.ones(p.shape[:2]+(3,),f32),c[...,0]*p[...,3]]))).save('/tmp/o/pt_dressm.png')
+    J=os.path.dirname(os.path.abspath(__file__))+'/sets/dio.json';d=json.load(open(J));w,up,dn=(b[1]-b[0])*PX/100,(b[3]-FL)*PX/100,-(b[2]-FL)*PX/100;d['pt_dress']=d['pt_dressm']=[round(w,3),round(up,3),round(dn,3)];json.dump(d,open(J,'w'));print('stage',d['pt_dress'],p.shape)
 if __name__=='__main__':
     t=time.time();F=os.path.dirname(os.path.abspath(__file__));J=F+'/zoey.json';old=json.load(open(J)) if os.path.exists(J) else {'img':{},'pos':{}}
     for n in sys.argv[1:] or JOBS:JOBS[n]()

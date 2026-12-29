@@ -232,6 +232,18 @@ poolb 1.4 18
 poolf 1.4 18
 prik 1.9 26
 prtl 1.2 14
+pt_car 2.0 18
+pt_fly 1.7 18
+pt_flyb 1.7 18
+pt_j0 1.05 18
+pt_j1 1.05 18
+pt_j2 1.05 18
+pt_j3 1.05 18
+pt_j4 1.05 18
+pt_j5 1.05 18
+pt_j6 1.05 18
+pt_j7 1.05 18
+pt_whl 1.4 18
 r_ballL 1.3 14
 r_ballP 1.3 14
 r_bedL 1.3 12
@@ -285,6 +297,7 @@ st_garden 1.7 20
 st_ice 1.5 18
 st_juice 1.5 24
 st_mole 1.2 20
+st_paint 1.5 24
 st_park 1.7 20
 st_rain 1.2 20
 st_slide 1.2 20

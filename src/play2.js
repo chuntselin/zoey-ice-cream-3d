@@ -4,7 +4,7 @@
  快慢跟著小孩走：接得到就快一點，漏接就慢下來。位置都記成比例，玩到一半平板轉方向也接得下去
  過關後也會路過，五座島輪一次（princess.js 的 WAY）：第 3、8、13、18 座島是冰淇淋雨和躲貓貓，第 4、9、14、19 座島是鐵軌和毛毛蟲，第 5、10、15、20 座島是丟球（toss.js）和打果汁（juice.js） */
 /* （用變數選的句子寫在這裡，lines2.py 才找得到：say('再接一桶吧！') say('大家都吃到冰淇淋囉！') say('再玩一次躲貓貓！') say('鐵軌鋪好囉！出發！') say('好棒喔！出發！')
- say('火車開得好快喔！好厲害！') say('再鋪一條新的鐵軌！') say('變成蝴蝶囉！好漂亮喔！') say('又有一隻毛毛蟲肚子餓囉！')） */
+ say('火車開得好快喔！好厲害！') say('再鋪一條新的鐵軌！') say('變成蝴蝶囉！好漂亮喔！') say('又有一隻毛毛蟲肚子餓囉！') say('這裡有新的遊戲喔！') say('這裡可以畫畫喔！')） */
 const boothEnd=(w,sc,msg,msg2,t=4.6)=>{if(w.out)return;w.out=1;w.oa=w.t;S.yay();party(W/2,H*.4,34);say(msg);later(w.next!==undefined?3.4:t,()=>{if(D!==w||scene!==sc)return;if(w.next!==undefined)return go('map',{auto:w.next});SCN[sc].init(undefined,(w.rd||0)+1);later(.3,()=>say(msg2))})};
 /* 圖還沒來就先等；一直不來就離開，不要卡在空的地方 */
 const boothWait=(w,sc)=>{if(allPic(SCN[sc].pics()))return false;if(w.t>9&&!w.gone){w.gone=1;w.next!==undefined?go('map',{auto:w.next}):go('park')}return true};
@@ -183,28 +183,35 @@ SCN.worm={song:'mary',lim:()=>D&&D.ate?5:1.4,pics:()=>['cat0','cat1','cath','twi
 {const h0=hand;hand=function(dt){h0(dt);if(scene!=='worm'||hq<=0)return;const h=hint();if(!h||!h.two)return;const q=cl(hq),a=cl(hq*9)*cl((1.18-hq)*7),[x,y]=h.two(q),k=min(W,H)/560+.42;g.globalAlpha=a;for(let i=14;i>0;i--){const b=q-i*.02;if(b<0)continue;const p=h.two(b);el(p[0],p[1],(15-i*.75)*k*.8,(15-i*.75)*k*.8,'rgba(255,255,255,'+(.62-i*.036)+')')}g.save();g.translate(x,y);g.scale(-1,1);fingPic(0,0,k);g.restore();g.globalAlpha=1}}
 for(const k of['rain','mole','track','worm'])for(const f of['init','draw','upd','down','move','up','hint'])if(SCN[k][f])SCN[k][f]=SCN[k][f].bind(SCN[k]);
 
-/* ---------- 遊樂園的選單：第二頁 ---------- */
+/* ---------- 遊樂園的選單：第二頁、第三頁 ---------- */
 const PARK2=['rain','mole','toss','track','worm','juice'],PARK2N=['冰淇淋雨','躲貓貓','丟球球','鋪鐵軌','毛毛蟲','打果汁'],PARK2C=['#f0698c','#8f6fd8','#f0a03c','#4a9fe0','#69b04a','#f2765e'],PARK2P=['st_rain','st_mole','st_toss','st_train','st_worm','st_juice'];
 const park2Spots=()=>PARK2N.map((n,i)=>port?[W*(i%2?.735:.265),H*[.215,.525,.835][i>>1],min(W*.18,H*.117),n]:[W*[.235,.51,.785][i%3],H*(i<3?.315:.775),min(W*.125,H*.172),n]);
+/* 第三頁：想做什麼就做什麼的遊戲。一個一個加上去，位置和大小跟著數量排 */
+const PARK3=['paint'],PARK3N=['畫畫'],PARK3C=['#9a7fe0'],PARK3P=['st_paint'],PARK3E=['paintw'],
+ P3AT={L:[[[.5,.53,1.62]],[[.31,.54,1.36],[.70,.54,1.36]],[[.245,.54,1.10],[.515,.54,1.10],[.785,.54,1.10]],[[.32,.315,1.06],[.69,.315,1.06],[.32,.775,1.06],[.69,.775,1.06]]],P:[[[.5,.50,1.62]],[[.5,.29,1.32],[.5,.72,1.32]],[[.55,.215,1.08],[.5,.515,1.08],[.5,.815,1.08]],[[.265,.225,1.06],[.735,.225,1.06],[.265,.60,1.06],[.735,.60,1.06]]]};
+const park3Spots=()=>P3AT[port?'P':'L'][PARK3.length-1].map(([x,y,z],i)=>[W*x,H*y,(port?min(W*.18,H*.117):min(W*.125,H*.172))*z,PARK3N[i]]);
 let PG2=0;
-/* 翻頁的箭頭：第一頁在右邊，第二頁在左邊 */
-const arrXY=p=>{const r=max(50,min(W,H)*.074);return[p?r*1.18:W-r*1.18,H*(port?.370:.545),r]};
-{const P=SCN.park,i0=P.init,d0=P.draw,u0=P.up,h0=P.hint,ok1=()=>allPic(needOf('park').p.filter(n=>!PARK2P.includes(n)&&n!=='arrw')),ok2=()=>allPic([...PARK2P,'arrw']);
+/* 翻頁的箭頭：左邊回上一頁，右邊去下一頁 */
+const arrXY=(p,d=p?-1:1)=>{const r=max(50,min(W,H)*.074);return[d<0?r*1.18:W-r*1.18,H*(port?.370:.545),r,d]};
+{const P=SCN.park,i0=P.init,d0=P.draw,u0=P.up,h0=P.hint,ok1=()=>allPic(needOf('park').p.filter(n=>!PARK2P.includes(n)&&!PARK3P.includes(n)&&n!=='arrw')),ok2=()=>allPic([...PARK2P,...PARK3P,'arrw']),LAST=2,arrs=p=>[...(p>0?[arrXY(p,-1)]:[]),...(p<LAST?[arrXY(p,1)]:[])];
  P.init=function(a){i0.call(this,a);D.pg=0;D.px=0;D.sw=0;D.wp=PG2};/* 回來的時候停在上次玩的那一頁（圖都到齊才翻） */
- const flip=p=>{const w=D;if(w.pg===p||w.sel!==undefined)return;w.pg=PG2=p;w.sw=0;S.pop();hiss(.3,900,.12);if(p&&!w.tl){w.tl=1;say('這裡有新的遊戲喔！')}};
+ const flip=p=>{const w=D;if(p<0||p>LAST||w.pg===p||w.sel!==undefined)return;w.pg=PG2=p;w.sw=0;S.pop();hiss(.3,900,.12);if(p&&!(w.tl||{})[p]){w.tl={...w.tl,[p]:1};say(p===2?'這裡可以畫畫喔！':'這裡有新的遊戲喔！')}};
  P.upd=function(dt){const w=D;w.px=mix(w.px,w.pg,1-Math.exp(-7*dt));if(abs(w.px-w.pg)<.002)w.px=w.pg};
- const page2=function(dt){const w=D,s=wS();stands(park2Spots(),w.sel,dt,PARK2P,PARK2C,(i,R,u,fy)=>{
+ const page2=function(dt){const w=D,s=wS();stands(park2Spots(),w.pg===1?w.sel:undefined,dt,PARK2P,PARK2C,(i,R,u,fy)=>{
    if(i===0){animal('cat',-R*.52,fy+R*.20,u*.32,{happy:1,hop:.8});zoey(R*.54,fy+R*.20,u*.36,{cheer:true,happy:true})}
    if(i===1){const y=abs(sin(T*1.6))*R*.12;g.save();g.beginPath();g.rect(-R*2,-R*3,R*4,R*3+fy+R*.06);g.clip();animal('mole',-R*.40,fy+R*.30-y,u*.36,{happy:sin(T*1.6)>.3,ask:1});animal('hare',R*.44,fy+R*.30-abs(cos(T*1.3))*R*.12,u*.32,{happy:1});g.restore()}
    if(i===2){zoey(-R*.62,fy+R*.26,u*.32,{cheer:true,happy:true});at(R*.10,fy-R*(.95+.35*abs(sin(T*2.2))),u*.26,()=>ball('berry'))}
    if(i===3)animal(LEVELS[1].a,R*.52,fy+R*.24,u*.32,{happy:1,hop:.8});
    if(i===4)animal('butter',-R*.10+sin(T*.9)*R*.42,fy-R*.86+sin(T*2.1)*R*.09,u*.26,{happy:1,air:1});
    if(i===5)animal('bear',-R*.66,fy+R*.27,u*.30,{happy:1,hop:.8})},[0,1,2,3,4,5])};
- P.draw=function(dt){const w=D;if(!ok1()||!ok2())return d0.call(this,dt);if(w.wp){w.pg=w.px=1;w.wp=0}const x=w.px*W,s=wS();if(x>.5&&x<W-.5||w.px>=1){/* 翻頁：風景慢慢跟著走，兩頁一起滑 */const y=port?H*.40:H*.52,s1=scenery;let first=1;scenery('garden',60+w.px*420,y,s);scenery=()=>{};try{if(w.px<.999)at(-x,0,1,()=>d0.call(this,dt));at(W-x,0,1,()=>page2(dt))}finally{scenery=s1}}else d0.call(this,dt);
-  if(w.sel===undefined){const p=w.pg,[ax,ay,r]=arrXY(p),b=1+abs(sin(T*2.6))*.07,q=1-abs(w.px-w.pg);if(q>.4)at(ax+(p?-1:1)*(sin(T*5.2)*.5+.5)*r*.10,ay,b*q,()=>{g.scale(p?-1:1,1);pic3('arrw',0,0,r*1.72)})}};
+ const page3=function(dt){const w=D;stands(park3Spots(),w.pg===2?w.sel:undefined,dt,PARK3P,PARK3C,(i,R,u,fy)=>{
+   if(PARK3[i]==='paint'){animal('cat',-R*.70,fy+R*.10,u*.28,{happy:1,hop:.7});zoey(R*.72,fy+R*.12,u*.32,{cheer:true,happy:true,...(ART.dress.length?{wear:{d:'mine',c:PX.o?PX.o.c:'flo',w:PX.o?PX.o.w:'star'}}:{})})}},PARK3.map((_,i)=>i))};
+ const PGS=[null,{G:PARK2,E:['rainw','peekw','throww','trainw','caterw','juicew'],S:park2Spots,f:page2},{G:PARK3,E:PARK3E,S:park3Spots,f:page3}];
+ P.draw=function(dt){const w=D;if(!ok1()||!ok2())return d0.call(this,dt);if(w.wp){w.pg=w.px=w.wp;w.wp=0}const s=wS(),a=Math.floor(w.px),q=w.px-a;if(w.px>.0005){/* 翻頁：風景慢慢跟著走，兩頁一起滑 */const y=port?H*.40:H*.52,s1=scenery;scenery('garden',60+w.px*420,y,s);scenery=()=>{};try{for(const i of[a,a+1]){const x=(i-w.px)*W;if(i>LAST||x>W-.5||x<.5-W)continue;at(x,0,1,()=>i?PGS[i].f.call(this,dt):d0.call(this,dt))}}finally{scenery=s1}}else d0.call(this,dt);
+  if(w.sel===undefined)for(const[ax,ay,r,d]of arrs(w.pg)){const b=1+abs(sin(T*2.6))*.07,e=1-abs(w.px-w.pg);if(e>.4)at(ax+d*(sin(T*5.2)*.5+.5)*r*.10,ay,b*e,()=>{g.scale(d,1);pic3('arrw',0,0,r*1.72)})}};
  P.move=function(dx,dy){if(D.sel===undefined)D.sw=(D.sw||0)+dx};
- P.up=function(){const w=D;if(w.sel!==undefined)return;if(!ok1()||!ok2())return u0.call(this);const sw=w.sw||0;w.sw=0;const[ax,ay,r]=arrXY(w.pg),da=Math.hypot(ptr.x-ax,ptr.y-ay);
-  if(abs(sw)>max(90,W*.12)&&Math.hypot(ptr.x-ptr.sx,ptr.y-ptr.sy)>max(80,W*.10)&&(sw<0)===!w.pg)return flip(w.pg?0:1);
-  if(da<max(74,r*1.35))return flip(w.pg?0:1);if(!w.pg)return u0.call(this);
-  const q=park2Spots();let b=0,bd=1e9;q.forEach((c,i)=>{const d=Math.hypot(ptr.x-c[0],ptr.y-c[1])/c[2];if(d<bd){bd=d;b=i}});if(bd>1.5)return;w.sel=b;w.st=0;S.pop();party(q[b][0],q[b][1],16);nen(['rainw','peekw','throww','trainw','caterw','juicew'][b],'park');later(.8,()=>go(PARK2[b]))};
- P.hint=function(p){const w=D;if(w.sel!==undefined)return null;if(!ok1()||!ok2())return h0.call(this,p);const n=Math.floor(T/1.7),[ax,ay,r]=arrXY(w.pg);if(!w.pg)return n%4===2?p(ax-r*.1,ay+r*.2):h0.call(this,p);const c=park2Spots()[n%6];return p(c[0]+c[2]*.62,c[1]+c[2]*.1)}}
+ P.up=function(){const w=D;if(w.sel!==undefined)return;if(!ok1()||!ok2())return u0.call(this);const sw=w.sw||0,to=w.pg+(sw<0?1:-1);w.sw=0;
+  if(abs(sw)>max(90,W*.12)&&Math.hypot(ptr.x-ptr.sx,ptr.y-ptr.sy)>max(80,W*.10)&&to>=0&&to<=LAST)return flip(to);
+  /* 箭頭和攤位哪個近就算哪個 */let ar=null,ad=1e9;for(const q of arrs(w.pg)){const d=Math.hypot(ptr.x-q[0],ptr.y-q[1]);if(d<max(74,q[2]*1.35)&&d<ad){ad=d;ar=q}}if(ar)return flip(w.pg+ar[3]);if(!w.pg)return u0.call(this);
+  const Q=PGS[w.pg],q=Q.S();let b=0,bd=1e9;q.forEach((c,i)=>{const d=Math.hypot(ptr.x-c[0],ptr.y-c[1])/c[2];if(d<bd){bd=d;b=i}});if(bd>1.5)return;w.sel=b;w.st=0;S.pop();party(q[b][0],q[b][1],16);nen(Q.E[b],'park');later(.8,()=>go(Q.G[b]))};
+ P.hint=function(p){const w=D;if(w.sel!==undefined)return null;if(!ok1()||!ok2())return h0.call(this,p);const n=Math.floor(T/1.7);if(!w.pg){const[ax,ay,r]=arrXY(0);return n%4===2?p(ax-r*.1,ay+r*.2):h0.call(this,p)}const L=PGS[w.pg].S(),c=L[n%L.length];return p(c[0]+c[2]*.62,c[1]+c[2]*.1)}}

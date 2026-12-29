@@ -38,7 +38,9 @@ with sync_playwright() as p:
             go('park');x,y,r=ev("parkSpots()[%d].slice(0,3)"%i);wob(x,y);ok('park '+want,till(f"scene==='{want}'"),ev("scene"))
         for i,want in enumerate(('rain','mole','toss','track','worm','juice')):
             go('park',pre='D.wp=1');x,y,r=ev("park2Spots()[%d].slice(0,3)"%i);wob(x,y);ok('park 2 '+want,till(f"scene==='{want}'"),ev("scene"))
-        go('park');x,y,r=ev("arrXY(0)");wob(x,y);ok('park arrow',till("D.pg===1"))
+        for i,want in enumerate(ev('PARK3')):
+            go('park',pre='D.wp=2');x,y,r=ev("park3Spots()[%d].slice(0,3)"%i);wob(x,y);ok('park 3 '+want,till(f"scene==='{want}'"),ev("scene"))
+        go('park');x,y,r=ev("arrXY(0).slice(0,3)");wob(x,y);ok('park arrow',till("D.pg===1"));g.wait_for_timeout(500);x,y,r=ev("arrXY(1,1).slice(0,3)");wob(x,y);ok('park arrow to the third page',till("D.pg===2"));g.wait_for_timeout(500);x,y,r=ev("arrXY(2,-1).slice(0,3)");wob(x,y);ok('park arrow back',till("D.pg===1"))
         go('closet');q0=ev("JSON.stringify(PX.o)");A=ev("SCN.closet.geo().A.map(a=>[a[0],a[1],a[2],a[3]])");a=[z for z in A if z[0]=='d'][1];wob(a[2],a[3]);g.wait_for_timeout(300);ok('closet: a dress',ev("PX.o&&PX.o.d")==a[1],(a,ev("JSON.stringify(PX.o)")))
         x,y,r=ev("SCN.closet.arrow(1)");d0=ev("[D.b,D.h]");wob(x,y);g.wait_for_timeout(300);ok('closet: the arrow',ev("[D.b,D.h]")!=d0)
         go('garden','{b:2}');x,y,r=ev("SCN.garden.arrow(1)");wob(x,y);g.wait_for_timeout(300);ok('garden: the arrow',ev("D.b")==3,ev("D.b"))
