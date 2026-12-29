@@ -187,7 +187,7 @@ for(const k of['rain','mole','track','worm'])for(const f of['init','draw','upd',
 const PARK2=['rain','mole','toss','track','worm','juice'],PARK2N=['冰淇淋雨','躲貓貓','丟球球','鋪鐵軌','毛毛蟲','打果汁'],PARK2C=['#f0698c','#8f6fd8','#f0a03c','#4a9fe0','#69b04a','#f2765e'],PARK2P=['st_rain','st_mole','st_toss','st_train','st_worm','st_juice'];
 const park2Spots=()=>PARK2N.map((n,i)=>port?[W*(i%2?.735:.265),H*[.215,.525,.835][i>>1],min(W*.18,H*.117),n]:[W*[.235,.51,.785][i%3],H*(i<3?.315:.775),min(W*.125,H*.172),n]);
 /* 第三頁：想做什麼就做什麼的遊戲。一個一個加上去，位置和大小跟著數量排 */
-const PARK3=['paint','race','tune'],PARK3N=['畫畫','賽車','樂器'],PARK3C=['#9a7fe0','#4f9fe6','#e8925a'],PARK3P=['st_paint','st_race','st_tune'],PARK3E=['paintw','racew','tunew'],
+const PARK3=['paint','race','tune','block'],PARK3N=['畫畫','賽車','樂器','積木'],PARK3C=['#9a7fe0','#4f9fe6','#e8925a','#4fb487'],PARK3P=['st_paint','st_race','st_tune','st_block'],PARK3E=['paintw','racew','tunew','blockw'],
  P3AT={L:[[[.5,.53,1.62]],[[.31,.54,1.36],[.70,.54,1.36]],[[.245,.54,1.10],[.515,.54,1.10],[.785,.54,1.10]],[[.32,.315,1.06],[.69,.315,1.06],[.32,.775,1.06],[.69,.775,1.06]]],P:[[[.5,.50,1.62]],[[.5,.29,1.32],[.5,.72,1.32]],[[.55,.215,1.08],[.5,.515,1.08],[.5,.815,1.08]],[[.265,.225,1.06],[.735,.225,1.06],[.265,.60,1.06],[.735,.60,1.06]]]};
 const park3Spots=()=>P3AT[port?'P':'L'][PARK3.length-1].map(([x,y,z],i)=>[W*x,H*y,(port?min(W*.18,H*.117):min(W*.125,H*.172))*z,PARK3N[i]]);
 let PG2=0;
@@ -207,7 +207,8 @@ const arrXY=(p,d=p?-1:1)=>{const r=max(50,min(W,H)*.074);return[d<0?r*1.18:W-r*1
  const page3=function(dt){const w=D;stands(park3Spots(),w.pg===2?w.sel:undefined,dt,PARK3P,PARK3C,(i,R,u,fy)=>{
    if(PARK3[i]==='paint'){animal('cat',-R*.70,fy+R*.10,u*.28,{happy:1,hop:.7});zoey(R*.72,fy+R*.12,u*.32,{cheer:true,happy:true,...(ART.dress.length?{wear:{d:'mine',c:PX.o?PX.o.c:'flo',w:PX.o?PX.o.w:'star'}}:{})})}
    else if(PARK3[i]==='race'){animal('bear',-R*.72,fy+R*.10,u*.28,{happy:1,hop:.7});animal('hare',R*.74,fy+R*.12,u*.27,{happy:1,hop:.8})}
-   else if(PARK3[i]==='tune'){animal('ele',-R*.76,fy+R*.10,u*.27,{happy:1,hop:.5});animal('cat',R*.76,fy+R*.12,u*.28,{happy:1,hop:.8,mouth:.6})}},PARK3.map((_,i)=>i))};
+   else if(PARK3[i]==='tune'){animal('ele',-R*.76,fy+R*.10,u*.27,{happy:1,hop:.5});animal('cat',R*.76,fy+R*.12,u*.28,{happy:1,hop:.8,mouth:.6})}
+   else if(PARK3[i]==='block'){animal('ele',-R*.78,fy+R*.10,u*.28,{happy:1,hop:.4});animal('sheep',R*.76,fy+R*.12,u*.27,{happy:1,hop:.7})}},PARK3.map((_,i)=>i))};
  const PGS=[null,{G:PARK2,E:['rainw','peekw','throww','trainw','caterw','juicew'],S:park2Spots,f:page2},{G:PARK3,E:PARK3E,S:park3Spots,f:page3}];
  P.draw=function(dt){const w=D;if(!ok1()||!ok2())return d0.call(this,dt);if(w.wp){w.pg=w.px=w.wp;w.wp=0}const s=wS(),a=Math.floor(w.px),q=w.px-a;if(w.px>.0005){/* 翻頁：風景慢慢跟著走，兩頁一起滑 */const y=port?H*.40:H*.52,s1=scenery;scenery('garden',60+w.px*420,y,s);scenery=()=>{};try{for(const i of[a,a+1]){const x=(i-w.px)*W;if(i>LAST||x>W-.5||x<.5-W)continue;at(x,0,1,()=>i?PGS[i].f.call(this,dt):d0.call(this,dt))}}finally{scenery=s1}}else d0.call(this,dt);
   if(w.sel===undefined)for(const[ax,ay,r,d]of arrs(w.pg)){const b=1+abs(sin(T*2.6))*.07,e=1-abs(w.px-w.pg);if(e>.4)at(ax+d*(sin(T*5.2)*.5+.5)*r*.10,ay,b*e,()=>{g.scale(d,1);pic3('arrw',0,0,r*1.72)})}};

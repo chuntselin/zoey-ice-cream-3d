@@ -450,3 +450,17 @@ tn_mr1 2.4 22
 tn_xys 1.25 24
 tn_hps 1.25 24
 st_tune 1.5 24
+bk_ba 1.5 22
+bk_bb 1.5 22
+bk_bc 1.5 22
+bk_bl 1.5 22
+bk_bm 1.5 22
+bk_bw 1.5 22
+bk_bx 1.5 22
+bk_br 1.5 22
+bk_bt 1.5 22
+bk_bd 1.5 22
+bk_be 1.5 22
+bk_by 1.5 22
+bk_bf 1.5 22
+st_block 1.5 24

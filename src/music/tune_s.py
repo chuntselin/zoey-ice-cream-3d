@@ -1,4 +1,4 @@
-"""樂器遊戲（tune.js）的聲音：木琴、豎琴、馬林巴（樂團的伴奏）、鼓、餅乾鈸、沙鈴、鈴鐺、拍手。全部是 CC0 的真實錄音（VCSL）。
+"""樂器遊戲（tune.js）的聲音：木琴、豎琴、馬林巴（樂團的伴奏）、鼓、餅乾鈸、沙鈴、鈴鐺、拍手，和積木（block.js）碰到積木的聲音。全部是 CC0 的真實錄音（VCSL）。
 
 用法：python3 tune_s.py 輸出資料夾
 有音高的都調到剛好的音（C D E G A 用最近的錄音變調，在遊戲裡做）；每一個聽起來一樣大聲。
@@ -126,6 +126,9 @@ def make():
     S["sk2"] = done(band(die(raw("Sleighbells_Hit_rr1"), 1.1), 7000, 1e9, -5), .55, .25, -28.)
     S["sk3"] = done(band(die(raw("sleighbell2_hit_2"), 1.1), 7000, 1e9, -5), .55, .25, -29.)
     S["clap"] = done(raw("Clap_rr1"), .30, .12, -28.)
+    # 積木（block.js）：木頭碰木頭，小塊的高一點、大塊的低一點
+    S["tk0"] = done(die(add((play(raw("wood_click_pp_rr1"), .62), 0), (play(raw("LogDrumHi_MedM_v1_rr1"), 2.0), -3)), .30), .22, .10, -26.)
+    S["tk1"] = done(die(add((play(raw("wood_click_pp_rr1"), .45), -2), (play(raw("LogDrumHi_MedM_v1_rr1"), 1.35), 0)), .42), .30, .14, -26.)
     return S
 
 

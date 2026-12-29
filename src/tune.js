@@ -69,7 +69,7 @@ SCN.tune={song:'twinkle',lim:()=>!D||D.st!=='play'?2:D.all>3?6:1.2,
  play(){const w=D,R=w.rec.slice(-26);let s=0;const N=R.map((q,i)=>{if(i){const d=q.t-R[i-1].t;s+=d<.09?0:cl(Math.round(d/.26),1,3)}return{k:'n',s,i:q.i,n:q.n,o:i,c:q.i===1?TND[q.n]:q.i===3?TNM[q.n>1?1:0]:TNC[q.n]}});
   let L=Math.ceil((s+1)/8)*8;const A=[...N];if(L<=8){for(const q of N)A.push({...q,s:q.s+8,o:q.o});L=16}const bars=L/8,C=[[-12,[0,4,7]],[-15,[0,4,9]],[-7,[0,5,9]],[-5,[2,7,11]]];
   for(let b=0;b<bars;b++){const c=b===bars-1&&bars>1?C[3]:C[b%4],o=b*8;A.push({k:'b',s:o,n:c[0]+(c[0]<-12?12:0)},{k:'b',s:o+4,n:c[0]+(c[0]<-12?12:0)},{k:'d',s:o},{k:'d',s:o+4});for(const[j,n]of c[1].entries()){A.push({k:'h',s:o+2+j*.5,n},{k:'h',s:o+6+j*.5,n})}for(const j of[1,3,5,7])A.push({k:'s',s:o+j,n:j%4===3})}
-  A.push({k:'z',s:L},{k:'d',s:L});A.sort((a,b)=>a.s-b.s);w.pl=A;w.pi=0;w.pe=L;w.dots=N;w.cu=-1;w.st='band';w.s0=w.t+1.75;w.fg.clear();w.nt=[];w.op=w.t;S.pop();hiss(.4,700,.14);say(w.rd%3?'換動物來演奏囉！':'動物樂團要演奏你的歌囉！');nen('bandw')},
+  A.push({k:'z',s:L},{k:'d',s:L});A.sort((a,b)=>a.s-b.s);w.pl=A;w.pi=0;w.pe=L;w.dots=N;w.cu=-1;w.st='band';/* 話講完了才開始演奏：一次說中文、一次說英文、一次換四隻動物 */const nx=pals(9).slice(1).filter(k=>!w.an.includes(k)).slice(0,4),r=w.rd%3===2&&nx.length<4?0:w.rd%3;if(r===2)w.an=nx;w.s0=w.t+[2.65,1.7,2.2][r];w.fg.clear();w.nt=[];w.op=w.t;S.pop();hiss(.4,700,.14);r===1?nen('bandw'):say(r?'換動物來演奏囉！':'動物樂團要演奏你的歌囉！')},
  /* 樂團站的位置：[誰, x, 腳, 大小] 0 木琴、1 鼓、2 豎琴、3 沙鈴、4 小羽 */
  band(G=this.geo()){const s=G.s;return(port?[[3,.27,.600,1.08],[1,.73,.600,1.08],[2,.265,.835,1.04],[0,.76,.835,1.04],[4,.50,.965,1.14]]:[[3,.130,.745,1.10],[2,.338,.755,1.12],[1,.665,.755,1.18],[0,.875,.755,1.14],[4,.50,.955,1.26]]).map(([j,x,y,z])=>[j,W*x,H*y,s*z])},
  down(){},up(){},

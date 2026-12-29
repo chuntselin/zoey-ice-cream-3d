@@ -1,11 +1,12 @@
-# the third page of the park, the games where she does what she likes: painting, racing, instruments.   tfree.py [L|P|LP] [menu,paint,race,tune]
+# the third page of the park, the games where she does what she likes: painting, racing, instruments, blocks.   tfree.py [L|P|LP] [menu,paint,race,tune,block]
 # painting: taps only, strokes, long wobbly presses, two fingers, a resting palm, nobody at all, random taps, changing the picture and coming back, turning the tablet, what is kept after a reload, a full or broken storage, the wardrobe and the home page
 # racing: every car, taps only, following the fruit, long wobbly presses, a resting palm, nobody at all, random taps, turning the tablet, a new player, the finish with three medals and the next race
 # instruments: every key, sliding, all fingers at once, a long wobbly press, shaking, the band playing her notes in her order, tapping the musicians, a resting palm, nobody at all, random taps
+# blocks: a tap on each kind, dragging, long presses, moving a room, two hands, a resting palm, what is kept after a reload, rubbish in the storage, the sneeze, a full castle, random fingers; after each one everything must stand on something
 import json,math,os,random,socket,subprocess,sys,time
 from playwright.sync_api import sync_playwright
-PORT=int(os.environ.get('PORT','8123'));which=sys.argv[1] if len(sys.argv)>1 else 'LP';GM=(sys.argv[2] if len(sys.argv)>2 else 'menu,paint,race,tune').split(',');bad=[];random.seed(5)
-s=open('game/index.html').read();k="const hot=window.claude";assert k in s;fn='_tf%s.html'%which;open('game/'+fn,'w').write(s.replace(k,"window.__ev=q=>eval(q);\n"+k,1))
+PORT=int(os.environ.get('PORT','8123'));which=sys.argv[1] if len(sys.argv)>1 else 'LP';GM=(sys.argv[2] if len(sys.argv)>2 else 'menu,paint,race,tune,block').split(',');bad=[];random.seed(5)
+s=open('game/index.html').read();k="const hot=window.claude";assert k in s;fn='_tf%s%d.html'%(which,os.getpid());open('game/'+fn,'w').write(s.replace(k,"window.__ev=q=>eval(q);\n"+k,1))
 with socket.socket() as q:
     if q.connect_ex(('localhost',PORT)):subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'-d','game'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 TN_=('xylo','drum','harp','shak')
@@ -204,6 +205,51 @@ with sync_playwright() as p:
             ins(2,3);[(g.mouse.move(random.uniform(120,w),random.uniform(100,h)),g.mouse.down(),g.mouse.move(random.uniform(120,w),random.uniform(100,h),steps=3),g.mouse.up(),g.wait_for_timeout(25)) for _ in range(140)];ok('tune: wild fingers',ev("scene==='tune'"),(ev("D.st"),ev("D.all")))
             start('tune',dn=0);until("D.t>1&&allPic(SCN.tune.pics())",9);ok('tune: a new player has a whole band',ev("D.an.length")==4 and ev("new Set(D.an).size")==4,J("D.an"))
             miss=J("[...TNE,'tunew','bandw','bravow'].filter(k=>!VOICE[k])");ok('tune: every word is recorded',not miss,miss)
+        if 'block' in GM:
+            SL=lambda i:J(f"SCN.block.slot({i})");SP_=lambda c,h_=0:J(f"[SCN.block.X({c}),SCN.block.Y({h_})]")
+            # every block stands on the ground or on another one, and no two are in the same place
+            INV="(()=>{const B=D.b.filter(b=>!b.up),K=BKD,ov=(a,b)=>a.x<b.x+K[b.k].w-.01&&b.x<a.x+K[a.k].w-.01,bad=[];for(const b of B){if(b.x<0||b.x+K[b.k].w>BKN+.01)bad.push(['out',b.k,b.x]);if(b.y>0&&!B.some(o=>o!==b&&ov(b,o)&&o.y+K[o.k].h===b.y))bad.push(['floats',b.k,b.x,b.y]);for(const o of B)if(o.id<b.id&&ov(b,o)&&b.y<o.y+K[o.k].h&&o.y<b.y+K[b.k].h)bad.push(['overlaps',b.k,o.k,b.x,b.y]);for(const o of B)if(o!==b&&K[o.k].r>K[b.k].r&&b.on===o)bad.push(['on a roof',b.k,o.k])}return bad.slice(0,3)})()"
+            def blk(clean=True,spd=1,dn=100):
+                if clean:g.evaluate("localStorage.removeItem('zoeyq.blk')")
+                start('block',dn=dn);until("D.t>.8&&allPic(SCN.block.pics())",9);until("D.b.every(b=>b.cy===b.y)",6);ev("(()=>{SPD=%d;window.SAID=[];return 0})()"%spd)
+            still=lambda:until("D.st==='go'&&D.b.every(b=>b.up||b.cy===b.y)",6)
+            def drag(a,b1,ms=9,n=12):stroke([(a[0]+(b1[0]-a[0])*i/n,a[1]+(b1[1]-a[1])*i/n) for i in range(n+1)],ms)
+            blk();q=[SL(i) for i in range(8)];ok('block: every place on the tray is big enough',all(a[2]>=128 for a in q),[round(q[0][2]),round(q[0][3])]);x,y,z=J("SCN.block.kid(1)");ok('block: the elephant is big enough and on the screen',max(80*ev("wS()"),105*z)*2>=128 and x+60*z<w and y<=ev("SCN.block.geo().ty")+40)
+            hx=hint();ok('block: the finger shows a block going up',hx and hx[2] and hx[2][0][1]>ev("SCN.block.geo().ty") and hx[2][-1][1]<ev("SCN.block.geo().gy"),hx and hx[2][-1])
+            # a tap on each kind
+            r=[]
+            for i in range(8):
+                n0=ev("D.b.length");k=ev(f"BKT[{i}][D.v[{i}]%BKT[{i}].length]");a=SL(i);g.mouse.click(a[0]+random.uniform(-30,30),a[1]+random.uniform(-22,22));g.wait_for_timeout(120);still();r.append(ev("D.b.length")==n0+1 and ev("D.b[D.b.length-1].k")==k and ev(f"BKD['{k}'].e") in J("window.SAID"))
+            ok('block: a tap on each kind puts it somewhere good and says what it is',all(r),r);ok('block: everything stands',J(INV)==[],J(INV));ok('block: somebody lives in the room',until("D.b.some(b=>/b[wx]/.test(b.k)&&b.a)",4));ok('block: roof on the room: the house is finished',ev("!!D.hs"))
+            # dragging: it lands in the column under the finger
+            blk();r=[]
+            for i,c in((0,0),(1,4),(2,2),(3,1),(4,3)):
+                wd=ev(f"BKD[BKT[{i}][0]].w");X_,Y_=SP_(c+wd/2,7);drag(SL(i),(X_+random.uniform(-20,20),Y_));still();r.append(ev("D.b[D.b.length-1].x")==c)
+            ok('block: a dragged block lands under the finger',all(r) and J(INV)==[],(r,J(INV)))
+            # long wobbly press on the tray
+            blk();a=SL(1);n0=ev("D.b.length");g.mouse.move(a[0],a[1]);g.mouse.down();[(g.mouse.move(a[0]+math.sin(j*1.7)*8,a[1]+math.cos(j*1.3)*8),g.wait_for_timeout(60)) for j in range(14)];g.mouse.up();still();ok('block: a long wobbly press puts it up as well',ev("D.b.length")==n0+1 and J(INV)==[])
+            # a tap on a block changes nothing; pulling one out lets the others come down
+            blk();[(g.mouse.click(*SL(i)[:2]),g.wait_for_timeout(100),still()) for i in(4,5,1)];g.wait_for_timeout(900);P0=J("D.b.map(b=>[b.k,b.x,b.y])");b0=J("(()=>{const b=D.b.find(b=>/b[wx]/.test(b.k)),G=SCN.block.geo();return[SCN.block.X(b.cx+1,G),SCN.block.Y(b.cy+2,G),b.id,b.a]})()");ev("(()=>{window.SAID=[];return 0})()");g.mouse.click(b0[0],b0[1]);g.wait_for_timeout(300);ok('block: a tap on a room: it stays, and the animal says its name',J("D.b.map(b=>[b.k,b.x,b.y])")==P0 and b0[3] in J("window.SAID"),J("window.SAID"))
+            drag(b0[:2],SP_(1,9));still();g.wait_for_timeout(200);still();ok('block: a room can move, with everything above coming down',J(INV)==[] and ev(f"D.b.find(b=>b.id==={b0[2]}).x")==0 and ev(f"D.b.find(b=>b.id==={b0[2]}).a")==b0[3],(J(INV),J("D.b.map(b=>[b.k,b.x,b.y])")))
+            # two fingers, two blocks; and a palm that rests
+            blk();a,b1=SL(0),SL(7 if o=='L' else 3);n0=ev("D.b.length");A_,B_=SP_(.5,8),SP_(4.5,8);touch('touchStart',[(1,a[0],a[1])]);touch('touchStart',[(1,a[0],a[1]),(2,b1[0],b1[1])])
+            for i in range(1,13):touch('touchMove',[(1,a[0]+(A_[0]-a[0])*i/12,a[1]+(A_[1]-a[1])*i/12),(2,b1[0]+(B_[0]-b1[0])*i/12,b1[1]+(B_[1]-b1[1])*i/12)]);g.wait_for_timeout(14)
+            touch('touchEnd',[(1,*A_)]);touch('touchEnd',[(2,*B_)]);g.wait_for_timeout(100);still();ok('block: two hands, two blocks',ev("D.b.length")==n0+2 and J(INV)==[],ev("D.b.length")-n0)
+            pm=(w*.5,h*.30);touch('touchStart',[(9,*pm)]);n0=ev("D.b.length");a=SL(2);touch('touchStart',[(9,*pm),(1,a[0],a[1])]);X_,Y_=SP_(1,8)
+            for i in range(1,13):touch('touchMove',[(9,*pm),(1,a[0]+(X_-a[0])*i/12,a[1]+(Y_-a[1])*i/12)]);g.wait_for_timeout(14)
+            touch('touchEnd',[(1,X_,Y_)]);g.wait_for_timeout(100);still();touch('touchEnd',[(9,*pm)]);ok('block: a resting palm does no harm',ev("D.b.length")==n0+1 and J(INV)==[])
+            # kept for the next time, also after a reload; rubbish in the storage does no harm
+            blk();[(g.mouse.click(*SL(i)[:2]),g.wait_for_timeout(100),still()) for i in(4,3,5,7)];g.wait_for_timeout(1200);P0=J("D.b.map(b=>[b.k,b.x,b.y,b.a||0]).sort()");load();blk(False);ok('block: what she built is still there after a reload',J("D.b.map(b=>[b.k,b.x,b.y,b.a||0]).sort()")==P0 and J(INV)==[],len(P0))
+            for r_ in('"{oops"','"[1,2]"','JSON.stringify({v:9,later:5,b:[["bw",1,0,"cat"],["zz",0,0,0],["ba",77,0,0],3,["bt",1,4,0]]})'):
+                g.evaluate("localStorage.setItem('zoeyq.blk',%s)"%r_);load();blk(False);n0=ev("D.b.length");g.mouse.click(*SL(0)[:2]);g.wait_for_timeout(100);still();kept=g.evaluate("localStorage.getItem('zoeyq.blk')");ok('block: rubbish in the storage does no harm',ev("D.b.length")==n0+1 and J(INV)==[] and ('later' not in r_ or '"later":5' in kept and n0==2),(n0,r_[:24]))
+            # the elephant sneezes: everything falls, and a new start is there
+            blk();[(g.mouse.click(*SL(i)[:2]),g.wait_for_timeout(60),still()) for i in(4,5,0,1,3)];x,y,z=J("SCN.block.kid(1)");g.mouse.click(x+random.uniform(-20,20),y-90*z);r1=until("D.st==='fall'",6);g.mouse.click(*SL(2)[:2]);r2=until("D.st==='go'",8);still();ok('block: the elephant sneezes, all fall down, and it starts again',r1 and r2 and 2<=ev("D.b.length")<=4 and J(INV)==[] and 'achoo' in J("window.SAID"),ev("D.b.length"))
+            # as many as she likes, up to the sky
+            blk(True,3)
+            for j in range(70):g.mouse.click(*SL(j*3%8)[:2]);g.wait_for_timeout(45)
+            still();n1=ev("D.b.length");ok('block: a very high castle still stands and fits on the screen',J(INV)==[] and n1<=ev("BKMAX") and ev("SCN.block.Y(D.top)")>-30,(n1,ev("D.top"),round(ev("SCN.block.Y(D.top)"))));g.mouse.click(*SL(0)[:2]);g.wait_for_timeout(200);ok('block: when it is full she is told about the elephant',ev("D.b.length")<=ev("BKMAX") and any('點大象' in str(q) for q in J("window.SAID")))
+            blk(True,2);[(g.mouse.move(random.uniform(20,w-20),random.uniform(100,h-10)),g.mouse.down(),g.mouse.move(random.uniform(20,w-20),random.uniform(100,h-10),steps=4),g.mouse.up(),g.wait_for_timeout(30)) for _ in range(170)];g.wait_for_timeout(300);until("D.st==='go'",9);still();ok('block: wild fingers, and all of it still stands',ev("scene==='block'") and J(INV)==[],(ev("D.b.length"),J(INV)))
+            blk(True,1,0);g.mouse.click(*SL(4)[:2]);ok('block: a new player gets neighbours too',until("D.b.some(b=>b.a)",5));miss=J("[...new Set(Object.values(BKD).map(q=>q.e)),'blockw','achoo'].filter(k=>!VOICE[k])");ok('block: every word is recorded',not miss,miss);g.evaluate("localStorage.removeItem('zoeyq.blk')")
         cx.close()
     b.close()
 os.remove('game/'+fn);print('PASS' if not bad else 'FAIL '+'; '.join(bad));sys.exit(1 if bad else 0)
